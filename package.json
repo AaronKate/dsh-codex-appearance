@@ -1,25 +1,55 @@
 {
   "name": "dsh-eye-comfort",
-  "version": "0.3.27",
-  "description": "Eye-comfort appearance controls for DeepSeek Harness: five light and five dark themes, themed syntax and diff colours, scheduled switching, JSON import/export, paper-grain texture, fonts, type sizes, content width and contrast.",
-  "keywords": ["deepseek-harness", "dsh-plugin", "theme", "appearance"],
+  "version": "0.3.28",
+  "description": "Eye-comfort appearance controls for DeepSeek Harness: six light and five dark themes, themed syntax and diff colours, scheduled switching, JSON import/export, liquid-glass surfaces, fonts, type sizes, content width and contrast.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "theme",
+    "appearance"
+  ],
   "license": "MIT",
-  "repository": {"type": "git", "url": "git+https://github.com/AaronKate/dsh-codex-appearance.git"},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AaronKate/dsh-codex-appearance.git"
+  },
   "homepage": "https://github.com/AaronKate/dsh-codex-appearance",
   "type": "module",
   "main": "./lib/index.js",
-  "exports": {".": "./lib/index.js", "./client": "./lib/client.js", "./cordis.patch.yml": "./cordis.patch.yml"},
-  "files": ["lib", "cordis.patch.yml", "README.md"],
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
   "dsh": {
     "meta": {
-      "title": {"en": "Eye Comfort", "zh": "护眼外观"},
+      "title": {
+        "en": "Eye Comfort",
+        "zh": "护眼外观"
+      },
       "description": {
-        "en": "Adjust the DeepSeek Harness UI: five light and five dark themes, themed syntax highlighting and diff colours, scheduled switching, JSON import/export, fonts, type sizes, content width and contrast.",
-        "zh": "调整 DeepSeek Harness 的界面外观：五套浅色与五套深色主题、语法高亮与 diff 配色、定时切换、设置导入导出、字体字号、内容宽度、对比度与动态效果。"
+        "en": "Adjust the DeepSeek Harness UI: six light and five dark themes, themed syntax highlighting and diff colours, scheduled switching, JSON import/export, fonts, type sizes, content width and contrast.",
+        "zh": "调整 DeepSeek Harness 的界面外观：六套浅色与五套深色主题、语法高亮与 diff 配色、定时切换、设置导入导出、字体字号、内容宽度、对比度与动态效果。"
       }
     },
-    "bundle": {"patch": "./cordis.patch.yml"},
-    "client": {"inject": ["@deepseek-ai/dsh-client-ui-theme", "@deepseek-ai/dsh-client-ui-settings-general", "@deepseek-ai/dsh-client-ui-renderer"], "platform": "web"}
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ],
+      "platform": "web"
+    }
   },
-  "engines": {"node": ">=22.19"}
+  "engines": {
+    "node": ">=22.19"
+  }
 }

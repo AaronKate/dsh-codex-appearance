@@ -1,14 +1,14 @@
 # DeepSeek Harness 护眼外观插件
 
-在设置中增加「外观」页，提供五套浅色护眼主题（暖白、米纸、豆沙绿、雾蓝、石墨）与五套深色主题（蓝灰、纯黑、北境、暖褐、墨绿），以及跟随系统／浅色／深色／按时间表四种模式、强调色与背景色、界面与代码的字体和字号、字体样式、内容宽度、对比度、纸张质感和减少动态效果等设置。每套主题各自带有匹配的强调色与链接色，并覆盖消息气泡、轮次预览、输入框、改动文件卡片等界面区域。语法高亮的九个着色器变量（关键字、字符串、注释、常量、函数、参数、标点、链接等）与 diff 的增删底色、行号槽、标记色都按主题重新调制，并按实际代码块底色校验对比度；另有色盲友好档把增删行的红绿换成蓝橙。设置可导出为 JSON 再导入到另一台机器，也可设定「浅色起／深色起」两个时间点让界面自动切换。字体下拉会列出本机安装的全部字族（由插件主进程读取系统字体清单，读不到时回退到内置候选探测），可分别设置界面、内容与代码字体。纸张质感在内容区、侧栏、输入框和卡片上叠一层极淡的纸纤维颗粒，强度可调；纹理自带主题底色，不改变原有色温，也不触碰原生标题栏。输入框在鼠标移入时轻微上浮、聚焦输入时落回原位。通过 Harness 的主题 token 和设置 section 扩展点工作；设置保存在当前桌面应用的本地浏览器存储中。
+在设置中增加「外观」页，提供六套浅色护眼主题（暖白、米纸、豆沙绿、雾蓝、石墨、护眼纸）与五套深色主题（蓝灰、纯黑、北境、暖褐、墨绿），以及跟随系统／浅色／深色／按时间表四种模式、强调色与背景色、界面与代码的字体和字号、字体样式、内容宽度、对比度、液态玻璃和减少动态效果等设置。每套主题各自带有匹配的强调色与链接色，并覆盖消息气泡、轮次预览、输入框、改动文件卡片等界面区域。语法高亮的九个着色器变量（关键字、字符串、注释、常量、函数、参数、标点、链接等）与 diff 的增删底色、行号槽、标记色都按主题重新调制，并按实际代码块底色校验对比度；另有色盲友好档把增删行的红绿换成蓝橙。设置可导出为 JSON 再导入到另一台机器，也可设定「浅色起／深色起」两个时间点让界面自动切换。字体下拉会列出本机安装的全部字族（由插件主进程读取系统字体清单，读不到时回退到内置候选探测），可分别设置界面、内容与代码字体。液态玻璃让菜单、弹窗与悬停卡片呈现半透明磨砂质感，强度可调（仅应用内，不透桌面）。输入框在鼠标移入时轻微上浮、聚焦输入时落回原位。通过 Harness 的主题 token 和设置 section 扩展点工作；设置保存在当前桌面应用的本地浏览器存储中。
 
-Eye-comfort appearance controls for DeepSeek Harness: five light and five dark themes, themed syntax highlighting and diff colours (with a colour-blind-friendly option), scheduled light/dark switching, JSON import and export, accent and background colours, typography, content width, contrast and paper grain. This is an independent community plugin, not an official Codex or DeepSeek product.
+Eye-comfort appearance controls for DeepSeek Harness: six light and five dark themes, themed syntax highlighting and diff colours (with a colour-blind-friendly option), scheduled light/dark switching, JSON import and export, accent and background colours, typography, content width, contrast and liquid-glass surfaces. This is an independent community plugin, not an official Codex or DeepSeek product.
 
 已在 Windows 上 DeepSeek Harness 0.2.0-rc.2 中验证安装、设置界面与浅色/深色主题效果。字体清单通过主进程调用系统接口读取（Windows 用 GDI+，macOS 用 system_profiler，Linux 用 fc-list），不修改系统设置。
 
 ## 主题与配色
 
-- **浅色**：暖白、米纸、豆沙绿、雾蓝、石墨。每套都带自己的纸面、侧栏、气泡、输入框与选中态，全部由「纸面 + 正文」按固定明度阶梯推导，所以换主题时层次不会塌。纸面之间用 CIEDE2000 校验可辨性（两套纸面的 ΔE00 必须明显高于刚可察觉阈，否则就等于同一套主题）。
+- **浅色**：暖白、米纸、豆沙绿、雾蓝、石墨、护眼纸。每套都带自己的纸面、侧栏、气泡、输入框与选中态，全部由「纸面 + 正文」按固定明度阶梯推导，所以换主题时层次不会塌。纸面之间用 CIEDE2000 校验可辨性（两套纸面的 ΔE00 必须明显高于刚可察觉阈，否则就等于同一套主题）。其中「护眼纸」专为长时间阅读调校：纸面 L* 89.4、色温 5587K、正文对比 9.61:1，均落在护眼舒适区。
 - **深色**：蓝灰、纯黑、北境（Nord 冷灰）、暖褐（Gruvbox 系）、墨绿。深色侧的最深一档（内容区／侧栏／菜单／代码块的基准）跟随所选主题，不再是写死的蓝灰。
 - **语法高亮**：DSH 把着色器颜色暴露成 `--shiki-token-*`，插件按主题前景重新调制九个 token，并按「实际代码块底色」逐个校验对比度（正文级 4.5:1、注释 3.6:1）。
 - **diff**：`--dsw-alias-file-diff-*`（整行底色、行号槽、标记色）与 `--dsw-alias-code-diff-*`（代码块内叠加色）按纸面调制；开启「色盲友好 diff」后增删色相换成蓝／橙。
@@ -33,10 +33,10 @@ Eye-comfort appearance controls for DeepSeek Harness: five light and five dark t
 
 ## 安装
 
-从 [Releases](https://github.com/AaronKate/dsh-codex-appearance/releases) 下载 `dsh-eye-comfort-0.3.27.tgz`，执行：
+从 [Releases](https://github.com/AaronKate/dsh-codex-appearance/releases) 下载 `dsh-eye-comfort-0.3.28.tgz`，执行：
 
 ```sh
-dsh plugin --profile desktop add ./dsh-eye-comfort-0.3.27.tgz
+dsh plugin --profile desktop add ./dsh-eye-comfort-0.3.28.tgz
 ```
 
 本地开发可在仓库根目录 `npm pack` 后从 `dist/` 安装打包产物。

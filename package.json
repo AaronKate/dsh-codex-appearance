@@ -1,6 +1,6 @@
 {
   "name": "dsh-eye-comfort",
-  "version": "0.3.28",
+  "version": "0.3.29",
   "description": "Eye-comfort appearance controls for DeepSeek Harness: six light and five dark themes, themed syntax and diff colours, scheduled switching, JSON import/export, liquid-glass surfaces, fonts, type sizes, content width and contrast.",
   "keywords": [
     "deepseek-harness",

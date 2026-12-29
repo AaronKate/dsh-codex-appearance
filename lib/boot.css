@@ -1,0 +1,79 @@
+/* 加载列表与主界面交接时，宿主会自动滚到末尾。启动层内外都暂时隐藏滚动条，
+   不锁滚动、不修改正文滚动位置；启动节点移除或报错后选择器自动失效。 */
+html:has([data-dsh-boot-spinner], [data-dca-tail]) {
+  scrollbar-width: none !important;
+  --dca-scroll-alpha: 0 !important;
+  &::-webkit-scrollbar, & :is(body, body *, #root)::-webkit-scrollbar,
+  & :is(body, body *, #root)::-webkit-scrollbar-thumb, & :is(body, body *, #root)::-webkit-scrollbar-track, & :is(body, body *, #root)::-webkit-scrollbar-corner {
+    background: transparent !important; box-shadow: none !important; border-color: transparent !important;
+  }
+}
+/* 宿主主题切换时不再重绘启动页底色，原生环与收尾层使用同一块不透明底。 */
+[data-dsh-boot]:has([data-dsh-boot-spinner]) {
+  --dca-paper: var(--dca-boot-paper, var(--dsh-boot-bg, Canvas));
+  --launch-ink: var(--dca-boot-ink, var(--dsh-boot-label-primary, CanvasText));
+  /* 旋转后的轨道包围盒会越过启动卡片，不能让它撑出窗口滚动条。 */
+  overflow: clip;
+  background: var(--dca-paper) !important;
+  color: var(--launch-ink);
+  > div > :first-child { color: inherit; }
+  > div > :last-child { color: color-mix(in srgb, var(--launch-ink) 72%, var(--dca-paper)); }
+}
+body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
+  --dca-paper: var(--dca-boot-paper, #151517);
+  --launch-ink: var(--dca-boot-ink, #f9fafb);
+}
+/* 仅在宿主进度环仍在时装饰启动页。失败时宿主换掉 spinner，原错误列表自动恢复。 */
+@property --dca-arc { syntax: '<angle>'; inherits: true; initial-value: 72deg; }
+[data-dca-tail] {position:fixed;inset:0;display:grid;place-items:center;overflow:clip;pointer-events:none;z-index:2147483001;}
+:is([data-dsh-boot], [data-dca-tail], #dca-launch) > div:has(> :is([data-dsh-boot-spinner], [data-dca-preview-spinner])) {
+  --orbit: var(--launch-color, var(--dca-boot-accent, var(--dsw-alias-brand-primary, #438bee)));
+  --ink: var(--launch-ink, var(--dsh-boot-label-primary, CanvasText));
+  --glow: color-mix(in srgb, var(--orbit) 26%, transparent);
+  display: grid; grid-template-rows: 168px auto auto; justify-items: center; align-items: center;
+  gap: 0; color: var(--ink); background: radial-gradient(84px circle at 50% 84px, var(--glow), transparent);
+  > :first-child {
+    grid-area: 2 / 1; text-align: center; font: 600 11px/1.5 system-ui,sans-serif;
+    color: var(--orbit); letter-spacing: .46em; padding-left: .46em;
+  }
+  > :first-child::before { content: 'DeepSeek'; display: block; margin: 0 0 7px -.46em;
+    font: 600 30px/1.2 system-ui,sans-serif; letter-spacing: -1px; color: var(--ink); }
+  > :last-child { grid-area: 3 / 1; margin-top: 16px; }
+  /* 保留原生 spinner 节点，进度来自宿主的 72°–288°，不是定时器。 */
+  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner]) {
+    grid-area: 1 / 1; position: relative; width: 152px; height: 152px; border: 0;
+    --dca-arc: var(--dsh-boot-arc, 72deg); transition: --dca-arc .18s ease-out;
+    animation: dcaBootTurn 7s linear var(--dca-elapsed, 0s) infinite;
+  }
+  &::before, > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::before,
+  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::after {
+    content: ''; box-sizing: border-box; border-radius: 50%; width: 152px; height: 64px;
+    border: 1.5px solid var(--glow); border-top-color: var(--orbit); border-right-color: var(--orbit);
+    pointer-events: none;
+  }
+  &::before { grid-area: 1 / 1; animation: dcaBootTurn 7s linear var(--dca-elapsed, 0s) infinite; }
+  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::before,
+  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::after {
+    position: absolute; inset: 44px 0; transform: rotate(60deg);
+  }
+  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::after {
+    transform: rotate(120deg); border: 0; height: 152px; inset: 0;
+    background: conic-gradient(var(--orbit) calc((var(--dca-arc) - 72deg) * 5 / 3), var(--glow) 0);
+    mask: radial-gradient(ellipse 76px 32px, transparent 94%, black 96% 99%, transparent 100%);
+  }
+  &::after {
+    content: ''; grid-area: 1 / 1; width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--ink), var(--orbit) 57%, var(--ink));
+    clip-path: polygon(50% 0, 58% 32%, 67% 42%, 100% 50%, 67% 58%, 58% 68%, 50% 100%, 42% 68%, 33% 58%, 0 50%, 33% 42%, 42% 32%);
+    animation: dcaBootStar 1.05s cubic-bezier(.2,.8,.25,1) var(--dca-elapsed, 0s) both;
+  }
+}
+@keyframes dcaBootTurn { to { transform: rotate(360deg); } }
+@keyframes dcaBootStar { from { transform: rotate(-55deg) scale(.45); } 70% { transform: rotate(5deg) scale(1.12); } to { transform: none; } }
+[data-dca-boot-still] [data-dsh-boot] > div::before, [data-dca-boot-still] [data-dsh-boot] > div::after,
+[data-dca-boot-still] [data-dsh-boot] [data-dsh-boot-spinner] { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  [data-dsh-boot] > div::before, [data-dsh-boot] > div::after, [data-dsh-boot] [data-dsh-boot-spinner] {
+    animation: none !important; transition: none !important;
+  }
+}

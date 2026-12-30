@@ -25,9 +25,9 @@ Eye-comfort appearance controls for DeepSeek Harness: five light and five dark t
 
 以下为 DeepSeek Harness 的实际界面截图（Windows 桌面端）。
 
-**浅色主题（豆沙绿）**
+**浅色主题（米纸）**
 
-![浅色主题（豆沙绿）](https://cdn.jsdelivr.net/gh/AaronKate/dsh-codex-appearance@main/assets/theme-light.png)
+![浅色主题（米纸）](https://cdn.jsdelivr.net/gh/AaronKate/dsh-codex-appearance@main/assets/theme-light.png)
 
 **深色主题（墨绿）**
 

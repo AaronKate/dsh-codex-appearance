@@ -26,6 +26,10 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
    外圈仍绑定宿主真实加载进度。失败时宿主换掉 spinner，原错误列表自动恢复。 */
 @property --dca-arc { syntax: '<angle>'; inherits: true; initial-value: 72deg; }
 [data-dca-tail] {position:fixed;inset:0;display:grid;place-items:center;overflow:clip;pointer-events:none;z-index:2147483001;}
+@keyframes dcaKuiperSpin {
+  from { transform: translate(-50%, -50%) scaleY(0.58) rotate(0deg); }
+  to { transform: translate(-50%, -50%) scaleY(0.58) rotate(360deg); }
+}
 :is([data-dsh-boot], [data-dca-tail], #dca-launch) > div:has(> :is([data-dsh-boot-spinner], [data-dca-preview-spinner])) {
   --orbit: var(--launch-color, var(--dca-boot-accent, var(--dsw-alias-brand-primary, #438bee)));
   --ink: var(--launch-ink, var(--dsh-boot-label-primary, CanvasText));
@@ -138,21 +142,26 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     position: absolute; inset: 0; transform: rotate(-15deg); pointer-events: none;
     will-change: transform;
   }
-  /* 海王星轨道外的柯伊伯带：三条独立同心颗粒环（经典带 / 共振带 / 离散盘），冰蓝冷色点阵 */
+  /* 海王星轨道外的柯伊伯带：三条独立细颗粒环（经典带 / 共振带 / 离散盘），沿黄道面椭圆缓慢公转。
+     圆环点阵先 rotate 再 scaleY(0.58) 压成斜视椭圆，因此颗粒沿椭圆轨道运行而不改变轨道形状。 */
   > .dca-solar > .dca-plane > .dca-kuiper {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scaleY(0.58);
+    transform-origin: 50% 50%;
+    animation: dcaKuiperSpin var(--kuiper-dur, 120s) linear infinite;
+    animation-delay: var(--dca-elapsed, 0ms);
+    will-change: transform;
     z-index: 0; pointer-events: none; border-radius: 50%;
     background-image:
-      radial-gradient(circle at 2px 2px, color-mix(in srgb, #cfe1ff 68%, transparent) 1.4px, transparent 2px),
-      radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--ink) 56%, transparent) 1.2px, transparent 1.8px),
-      radial-gradient(circle at 2px 2px, color-mix(in srgb, #e8d7b0 44%, transparent) 1px, transparent 1.55px);
-    background-size: 19px 14px, 14px 10px, 9px 8px;
-    background-position: 0 0, 7px 5px, 3px 6px;
-    mask: radial-gradient(ellipse closest-side at 50% 50%, transparent 92%, #000 92.5% 96%, transparent 96.5%);
+      radial-gradient(circle at 1.5px 1.5px, color-mix(in srgb, #cfe1ff 70%, transparent) 0.72px, transparent 1.1px),
+      radial-gradient(circle at 1.5px 1.5px, color-mix(in srgb, var(--ink) 58%, transparent) 0.58px, transparent 0.95px),
+      radial-gradient(circle at 1.5px 1.5px, color-mix(in srgb, #e8d7b0 46%, transparent) 0.46px, transparent 0.8px);
+    background-size: 10px 8px, 7px 6px, 5px 4px;
+    background-position: 0 0, 4px 2px, 2px 1px;
+    mask: radial-gradient(closest-side, transparent 92%, #000 92.5% 96%, transparent 96.5%);
   }
-  > .dca-solar > .dca-plane > .dca-kuiper.k1 { width: 556px; height: calc(556px * 0.58); opacity: .82; }
-  > .dca-solar > .dca-plane > .dca-kuiper.k2 { width: 612px; height: calc(612px * 0.58); opacity: .74; }
-  > .dca-solar > .dca-plane > .dca-kuiper.k3 { width: 668px; height: calc(668px * 0.58); opacity: .6; }
+  > .dca-solar > .dca-plane > .dca-kuiper.k1 { width: 556px; height: 556px; --kuiper-dur: 100s; opacity: .86; }
+  > .dca-solar > .dca-plane > .dca-kuiper.k2 { width: 612px; height: 612px; --kuiper-dur: 118s; opacity: .78; }
+  > .dca-solar > .dca-plane > .dca-kuiper.k3 { width: 668px; height: 668px; --kuiper-dur: 136s; opacity: .68; }
   /* 太阳：静态球体 + 日冕 + 表面明暗，不做呼吸动画 */
   > .dca-solar > .dca-plane > .dca-sun {
     position: absolute; left: 50%; top: 50%; width: 61px; height: 61px; border-radius: 50%;
@@ -223,4 +232,6 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
 @media (prefers-reduced-motion: reduce) {
   [data-dsh-boot] > div, [data-dsh-boot] > div::before, [data-dsh-boot] > div::after,
   [data-dsh-boot] [data-dsh-boot-spinner] { animation: none !important; transition: none !important; }
+  .dca-kuiper { animation: none !important; }
 }
+[data-dca-boot-still] .dca-kuiper { animation: none !important; }

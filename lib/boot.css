@@ -127,28 +127,44 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     position: absolute; inset: 0; transform: rotate(-15deg); pointer-events: none;
     will-change: transform;
   }
-  /* 太阳：静态球体 + 日冕 + 表面明暗，不做呼吸动画 */
+  /* 太阳：等离子球体——白热核心自然过渡到金黄、橙红边缘，无镜面高光，不做呼吸动画 */
   > .dca-solar > .dca-plane > .dca-sun {
     position: absolute; left: 50%; top: 50%; width: 61px; height: 61px; border-radius: 50%;
     /* 与黄道面同层：z-index 2 位于远侧行星(1)之上、近侧行星(3)之下；反向旋转抵消黄道面倾斜。 */
     z-index: 2;
     transform: translate(-50%, -50%) rotate(15deg);
-    background: radial-gradient(circle at 35% 31%, #fffef2 0%, #ffe98f 20%, #ffc055 46%, #f08a30 72%, #c6521c 90%, #9c3a10 100%);
-    box-shadow: 0 0 16px 5px rgba(255, 186, 82, .62), 0 0 44px 14px rgba(255, 138, 48, .3),
-      0 0 99px 34px rgba(255, 118, 36, .12), 0 0 150px 54px rgba(255, 110, 30, .06),
-      inset -6px -6px 13px rgba(140, 48, 10, .32);
+    background:
+      radial-gradient(circle at 47% 46%,
+        #fffef4 0%, #fff7c8 12%, #ffe68c 25%, #ffcf58 40%, #ffac38 55%, #ff8424 70%, #ef5c15 84%, #cc400d 100%);
+    box-shadow:
+      0 0 10px 3px rgba(255, 214, 128, .72),
+      0 0 28px 8px rgba(255, 160, 60, .45),
+      0 0 64px 20px rgba(255, 122, 32, .22),
+      0 0 128px 44px rgba(255, 102, 22, .10),
+      inset 0 0 12px 2px rgba(255, 222, 140, .32),
+      inset -7px -8px 16px rgba(150, 44, 8, .26);
   }
-  /* 日冕柔光层 + 日面细节（亮核、暗侧、色球斑） */
+  /* 日冕与外层冕流：围绕太阳边缘的柔和光晕及几处日珥状光斑 */
   > .dca-solar > .dca-plane > .dca-sun::before {
-    content: ''; position: absolute; inset: -36px; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(circle, rgba(255, 198, 98, .24) 0%, rgba(255, 152, 56, .12) 42%, transparent 68%);
+    content: ''; position: absolute; inset: -42px; border-radius: 50%; pointer-events: none;
+    background:
+      radial-gradient(ellipse 16% 9% at 22% 46%, rgba(255, 168, 74, .34) 0%, transparent 74%),
+      radial-gradient(ellipse 14% 8% at 79% 54%, rgba(255, 150, 60, .30) 0%, transparent 76%),
+      radial-gradient(ellipse 11% 7% at 56% 17%, rgba(255, 190, 90, .26) 0%, transparent 78%),
+      radial-gradient(ellipse 18% 8% at 45% 85%, rgba(255, 142, 52, .24) 0%, transparent 78%),
+      radial-gradient(circle, rgba(255, 200, 104, .28) 0%, rgba(255, 152, 56, .13) 36%, rgba(255, 112, 32, .04) 56%, transparent 68%);
   }
+  /* 日面等离子斑块：亮区（活动区）与暗区交错，模拟米粒组织质感 */
   > .dca-solar > .dca-plane > .dca-sun::after {
     content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
     background:
-      radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .32) 0%, rgba(255, 255, 255, 0) 34%),
-      radial-gradient(circle at 66% 72%, rgba(150, 44, 8, .28) 0%, transparent 52%),
-      radial-gradient(circle at 62% 24%, rgba(255, 238, 170, .22) 0%, transparent 40%);
+      radial-gradient(ellipse 17% 12% at 31% 37%, rgba(255, 255, 255, .42) 0%, rgba(255, 244, 186, .16) 46%, transparent 82%),
+      radial-gradient(ellipse 20% 13% at 64% 59%, rgba(255, 247, 196, .30) 0%, transparent 80%),
+      radial-gradient(ellipse 15% 11% at 56% 30%, rgba(255, 235, 156, .26) 0%, transparent 82%),
+      radial-gradient(ellipse 19% 11% at 38% 68%, rgba(206, 70, 18, .40) 0%, transparent 80%),
+      radial-gradient(ellipse 13% 9% at 70% 35%, rgba(192, 58, 14, .34) 0%, transparent 84%),
+      radial-gradient(ellipse 24% 9% at 46% 79%, rgba(184, 52, 12, .30) 0%, transparent 82%),
+      radial-gradient(ellipse 11% 8% at 27% 56%, rgba(214, 80, 22, .28) 0%, transparent 84%);
   }
   /* 倾斜椭圆轨道（高 = 宽 × 0.58，模拟斜视黄道面） */
   > .dca-solar > .dca-plane > .dca-orbit {

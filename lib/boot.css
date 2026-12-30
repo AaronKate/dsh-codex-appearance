@@ -97,9 +97,11 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     position: absolute; inset: 0; transform: rotate(-15deg); pointer-events: none;
   }
   /* 太阳：静态球体 + 日冕 + 表面明暗，不做呼吸动画 */
-  > .dca-solar > .dca-sun {
+  > .dca-solar > .dca-plane > .dca-sun {
     position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%;
-    transform: translate(-50%, -50%);
+    /* 与黄道面同层：z-index 2 位于远侧行星(1)之上、近侧行星(3)之下；反向旋转抵消黄道面倾斜。 */
+    z-index: 2;
+    transform: translate(-50%, -50%) rotate(15deg);
     background: radial-gradient(circle at 34% 30%, #fffdf0 0%, #ffe28a 24%, #ffb344 54%, #e56b28 84%, #b5441a 100%);
     box-shadow: 0 0 12px 3px rgba(255, 186, 82, .62), 0 0 32px 10px rgba(255, 138, 48, .3),
       0 0 72px 24px rgba(255, 118, 36, .12), inset -4px -4px 9px rgba(140, 48, 10, .32);
@@ -108,7 +110,7 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   > .dca-solar > .dca-plane > .dca-orbit {
     position: absolute; left: 50%; top: 50%; width: var(--size); height: calc(var(--size) * 0.58);
     margin-left: calc(var(--size) / -2); margin-top: calc(var(--size) * -0.29);
-    border: 1px solid var(--line); border-radius: 50%;
+    border: 1px solid var(--line); border-radius: 50%; z-index: 0;
   }
   /* 行星：绝对定位由 rAF 沿椭圆缓慢推进，保持正圆与立体明暗 */
   > .dca-solar > .dca-plane > .dca-planet {

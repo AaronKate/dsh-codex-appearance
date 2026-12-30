@@ -75,14 +75,22 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     &::before {
       content: ''; position: absolute; inset: 0; pointer-events: none;
       background-image:
-        radial-gradient(1.3px 1.3px at 12% 18%, color-mix(in srgb, var(--ink) 48%, transparent) 50%, transparent),
-        radial-gradient(1px 1px at 84% 11%, color-mix(in srgb, var(--ink) 38%, transparent) 50%, transparent),
-        radial-gradient(1.2px 1.2px at 93% 62%, color-mix(in srgb, var(--ink) 42%, transparent) 50%, transparent),
-        radial-gradient(1px 1px at 22% 86%, color-mix(in srgb, var(--ink) 34%, transparent) 50%, transparent),
-        radial-gradient(1.4px 1.4px at 66% 92%, color-mix(in srgb, var(--ink) 46%, transparent) 50%, transparent),
-        radial-gradient(1px 1px at 6% 55%, color-mix(in srgb, var(--ink) 30%, transparent) 50%, transparent),
-        radial-gradient(1.1px 1.1px at 48% 4%, color-mix(in srgb, var(--ink) 40%, transparent) 50%, transparent),
-        radial-gradient(1px 1px at 78% 82%, color-mix(in srgb, var(--ink) 34%, transparent) 50%, transparent);
+        radial-gradient(2.6px 2.6px at 12% 18%, color-mix(in srgb, var(--ink) 90%, transparent) 45%, transparent 100%),
+        radial-gradient(2px 2px at 84% 11%, color-mix(in srgb, var(--ink) 74%, transparent) 45%, transparent 100%),
+        radial-gradient(2.3px 2.3px at 93% 62%, color-mix(in srgb, var(--ink) 82%, transparent) 45%, transparent 100%),
+        radial-gradient(1.9px 1.9px at 22% 86%, color-mix(in srgb, var(--ink) 66%, transparent) 45%, transparent 100%),
+        radial-gradient(2.7px 2.7px at 66% 92%, color-mix(in srgb, var(--ink) 86%, transparent) 45%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 6% 55%, color-mix(in srgb, var(--ink) 62%, transparent) 45%, transparent 100%),
+        radial-gradient(2.1px 2.1px at 48% 4%, color-mix(in srgb, var(--ink) 74%, transparent) 45%, transparent 100%),
+        radial-gradient(2px 2px at 78% 82%, color-mix(in srgb, var(--ink) 68%, transparent) 45%, transparent 100%),
+        radial-gradient(1.7px 1.7px at 34% 42%, color-mix(in srgb, var(--ink) 56%, transparent) 45%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 60% 24%, color-mix(in srgb, #ffe0a6 74%, transparent) 45%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 90% 34%, color-mix(in srgb, var(--ink) 58%, transparent) 45%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 8% 74%, color-mix(in srgb, var(--ink) 56%, transparent) 45%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 44% 70%, color-mix(in srgb, var(--ink) 52%, transparent) 45%, transparent 100%),
+        radial-gradient(2px 2px at 72% 58%, color-mix(in srgb, #cfe1ff 64%, transparent) 45%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 28% 12%, color-mix(in srgb, var(--ink) 52%, transparent) 45%, transparent 100%),
+        radial-gradient(1.7px 1.7px at 54% 88%, color-mix(in srgb, var(--ink) 54%, transparent) 45%, transparent 100%);
     }
     /* 最外圈真实加载进度弧：与黄道面同倾角同椭圆比例，视角统一 */
     &::after {
@@ -141,11 +149,18 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     content: ''; position: absolute; right: -6px; top: -4px; width: 4px; height: 4px;
     border-radius: 50%; background: #d7dbe2;
   }
-  /* 火星与木星之间的小行星带（静态椭圆点带） */
+  /* 火星与木星之间的小行星带：密集颗粒椭圆环（由重复点阵 + 椭圆环遮罩绘制） */
   > .dca-solar > .dca-plane > .dca-belt {
-    position: absolute; left: 50%; top: 50%; width: 196px; height: calc(196px * 0.58);
-    margin-left: -98px; margin-top: calc(196px * -0.29); border-radius: 50%;
-    border: 2px dotted color-mix(in srgb, var(--ink) 20%, transparent); opacity: .5;
+    position: absolute; left: 50%; top: 50%; width: 180px; height: calc(180px * 0.58);
+    margin-left: -90px; margin-top: calc(180px * -0.29); border-radius: 50%; z-index: 0;
+    background-image:
+      radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--ink) 82%, transparent) 1.15px, transparent 1.65px),
+      radial-gradient(circle at 2px 2px, color-mix(in srgb, #e8c78e 74%, transparent) 0.95px, transparent 1.45px),
+      radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--ink) 50%, transparent) 0.8px, transparent 1.25px);
+    background-size: 13px 9px, 9px 7px, 6px 5px;
+    background-position: 0 0, 4px 3px, 2px 1px;
+    mask: radial-gradient(ellipse closest-side at 50% 50%, transparent 78%, #000 86% 95%, transparent 100%);
+    opacity: .92;
   }
   /* DSH 主题会全局给 * 与伪元素设 corner-shape: superellipse(1.5)，把圆拉成圆角方形；
      启动画面里的太阳、行星、轨道与土星环/月亮/进度弧必须保持正圆。 */

@@ -30,26 +30,44 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   --orbit: var(--launch-color, var(--dca-boot-accent, var(--dsw-alias-brand-primary, #438bee)));
   --ink: var(--launch-ink, var(--dsh-boot-label-primary, CanvasText));
   --line: color-mix(in srgb, var(--ink) 16%, transparent);
-  display: grid; grid-template-rows: 380px auto auto; justify-items: center; align-items: center;
+  display: grid; grid-template-rows: auto 380px auto auto; justify-items: center; align-items: center;
   gap: 0; color: var(--ink);
   background: radial-gradient(190px circle at 50% 190px,
     color-mix(in srgb, var(--orbit) 8%, transparent), transparent);
   > :first-child {
-    grid-area: 2 / 1; text-align: center; font: 600 11px/1.5 system-ui,sans-serif;
+    grid-area: 3 / 1; text-align: center; font: 600 11px/1.5 system-ui,sans-serif;
     color: var(--orbit); letter-spacing: .46em; padding-left: .46em;
   }
   > :first-child::before { content: 'DeepSeek'; display: block; margin: 0 0 7px -.46em;
     font: 600 30px/1.2 system-ui,sans-serif; letter-spacing: -1px; color: var(--ink); }
-  > :last-child { grid-area: 3 / 1; margin-top: 16px; }
+  > :last-child { grid-area: 4 / 1; margin-top: 16px; }
+  > .dca-status ~ :last-child { display: none; }
+  /* 太阳系上方的加载状态：标题、计数、进度条与最近载入的插件名 */
+  > .dca-status {
+    grid-area: 1 / 1; align-self: end; width: 360px; max-width: 100%;
+    display: grid; gap: 7px; margin-bottom: 10px;
+    font: 500 11px/1.5 system-ui, sans-serif; letter-spacing: .04em;
+    color: color-mix(in srgb, var(--ink) 80%, transparent);
+    > .dca-status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    > .dca-status-row > .dca-status-title { color: var(--ink); font-weight: 600; letter-spacing: .06em; }
+    > .dca-status-row > .dca-status-count { font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ink) 62%, transparent); white-space: nowrap; }
+    > .dca-status-track { height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 13%, transparent); overflow: hidden; }
+    > .dca-status-track > .dca-status-fill { display: block; height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--orbit) 62%, transparent), var(--orbit));
+      box-shadow: 0 0 8px color-mix(in srgb, var(--orbit) 45%, transparent); }
+    > .dca-status-names { min-height: 14px; font: 400 10px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0; color: color-mix(in srgb, var(--ink) 44%, transparent);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
   /* 宿主原生 spinner 仅用于提供 --dsh-boot-arc 进度变量 */
   > :is([data-dsh-boot-spinner], [data-dca-preview-spinner]) {
-    grid-area: 1 / 1; position: relative; width: 360px; height: 360px;
+    grid-area: 2 / 1; position: relative; width: 360px; height: 360px;
     border: 0; opacity: 0; pointer-events: none;
     --dca-arc: var(--dsh-boot-arc, 72deg);
   }
   /* 太阳系主体 */
   > .dca-solar {
-    grid-area: 1 / 1; position: relative; width: 360px; height: 360px;
+    grid-area: 2 / 1; position: relative; width: 360px; height: 360px;
     justify-self: center; align-self: center; pointer-events: none;
     /* 静态星点 */
     &::before {
@@ -126,7 +144,8 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   /* DSH 主题会全局给 * 与伪元素设 corner-shape: superellipse(1.5)，把圆拉成圆角方形；
      启动画面里的太阳、行星、轨道与土星环/月亮/进度弧必须保持正圆。 */
   > .dca-solar, > .dca-solar::before, > .dca-solar::after,
-  > .dca-solar *, > .dca-solar *::before, > .dca-solar *::after {
+  > .dca-solar *, > .dca-solar *::before, > .dca-solar *::after,
+  > .dca-status, > .dca-status *, > .dca-status *::before, > .dca-status *::after {
     corner-shape: round !important;
   }
 }

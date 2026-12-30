@@ -25,17 +25,19 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
 /* 写实太阳系启动页：倾斜椭圆轨道、静态星图与极慢开普勒公转（由 rAF 驱动）。
    加载进度显示在顶部状态区；失败时宿主换掉 spinner，原错误列表自动恢复。 */
 [data-dca-tail] {position:fixed;inset:0;display:grid;place-items:center;overflow:clip;pointer-events:none;z-index:2147483001;}
+@keyframes dcaBeltDrift { to { transform: rotate(1turn); } }
+@keyframes dcaStatusSpin { to { transform: rotate(360deg); } }
 @keyframes dcaPlanetSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from { transform: rotateY(var(--longitude)) translateZ(var(--latitude-radius)); }
+  to { transform: rotateY(calc(var(--longitude) - 1turn)) translateZ(var(--latitude-radius)); }
 }
 :is([data-dsh-boot], [data-dca-tail], #dca-launch) > div:has(> :is([data-dsh-boot-spinner], [data-dca-preview-spinner])) {
   --orbit: var(--launch-color, var(--dca-boot-accent, var(--dsw-alias-brand-primary, #438bee)));
   --ink: var(--launch-ink, var(--dsh-boot-label-primary, CanvasText));
-  --line: color-mix(in srgb, var(--ink) 16%, transparent);
-  display: grid; grid-template-rows: auto 524px auto auto; justify-items: center; align-items: center;
+  --line: color-mix(in srgb, var(--ink) 12%, transparent);
+  display: grid; grid-template-rows: auto 600px auto auto; justify-items: center; align-items: center;
   gap: 0; color: var(--ink);
-  background: radial-gradient(264px circle at 50% 264px,
+  background: radial-gradient(317px circle at 50% 317px,
     color-mix(in srgb, var(--orbit) 8%, transparent), transparent);
   > :first-child {
     grid-area: 3 / 1; text-align: center; font: 600 11px/1.5 system-ui,sans-serif;
@@ -45,85 +47,38 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     font: 600 30px/1.2 system-ui,sans-serif; letter-spacing: -1px; color: var(--ink); }
   > :last-child { grid-area: 4 / 1; margin-top: 16px; }
   > .dca-status ~ :last-child { display: none; }
-  /* 太阳系上方的加载状态：标题、计数、进度条与最近载入的插件名 */
+  /* 太阳系上方：程序启动中 + 旋转小圆环 */
   > .dca-status {
-    grid-area: 1 / 1; align-self: end; width: 500px; max-width: 100%;
-    display: grid; gap: 7px; margin-bottom: 10px;
-    font: 500 11px/1.5 system-ui, sans-serif; letter-spacing: .04em;
+    grid-area: 1 / 1; align-self: end; width: 600px; max-width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 10px;
+    font: 500 12px/1.5 system-ui, sans-serif; letter-spacing: .08em;
     color: color-mix(in srgb, var(--ink) 80%, transparent);
-    > .dca-status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    > .dca-status-row > .dca-status-title { color: var(--ink); font-weight: 600; letter-spacing: .06em; }
-    > .dca-status-row > .dca-status-count { font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ink) 62%, transparent); white-space: nowrap; }
-    > .dca-status-track { height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 13%, transparent); overflow: hidden; }
-    > .dca-status-track > .dca-status-fill { display: block; height: 100%; width: 100%; border-radius: 99px;
-      transform: scaleX(0); transform-origin: left center; will-change: transform;
-      background: linear-gradient(90deg, color-mix(in srgb, var(--orbit) 62%, transparent), var(--orbit));
-      box-shadow: 0 0 8px color-mix(in srgb, var(--orbit) 45%, transparent); }
-    > .dca-status-names { min-height: 14px; font: 400 10px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      letter-spacing: 0; color: color-mix(in srgb, var(--ink) 44%, transparent);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    > .dca-status-spinner {
+      width: 13px; height: 13px; flex: none; border-radius: 50%;
+      border: 1.6px solid color-mix(in srgb, var(--ink) 20%, transparent);
+      border-top-color: var(--orbit);
+      animation: dcaStatusSpin .85s linear infinite;
+      will-change: transform;
+    }
+    > .dca-status-title { color: var(--ink); font-weight: 600; letter-spacing: .08em; }
   }
   /* 宿主原生 spinner 仅用于提供 --dsh-boot-arc 进度变量 */
   > :is([data-dsh-boot-spinner], [data-dca-preview-spinner]) {
-    grid-area: 2 / 1; position: relative; width: 500px; height: 500px;
+    grid-area: 2 / 1; position: relative; width: 600px; height: 600px;
     border: 0; opacity: 0; visibility: hidden; pointer-events: none;
     animation: none !important;
   }
   /* 太阳系主体 */
   > .dca-solar {
-    grid-area: 2 / 1; position: relative; width: 500px; height: 500px;
+    grid-area: 2 / 1; position: relative; width: 600px; height: 600px;
     justify-self: center; align-self: center; pointer-events: none;
-    /* 静态星点：扩大星场范围并加密（约 46 颗，大小/明暗/冷暖错落） */
+    /* 静态星图用亮度遮罩，边缘渐隐；浅色主题沿用深色墨水。 */
     &::before {
-      content: ''; position: absolute; left: 50%; top: 50%; width: 820px; height: 560px;
-      margin-left: -410px; margin-top: -280px; pointer-events: none;
-      background-image:
-        radial-gradient(1.4px 1.4px at 35.69% 47.17%, color-mix(in srgb, var(--ink) 63%, transparent) 42%, transparent 100%),
-        radial-gradient(2.4px 2.4px at 29.87% 46.57%, color-mix(in srgb, var(--ink) 38%, transparent) 42%, transparent 100%),
-        radial-gradient(3.5px 3.5px at 87.20% 35.61%, color-mix(in srgb, var(--ink) 46%, transparent) 42%, transparent 100%),
-        radial-gradient(3.5px 3.5px at 63.95% 68.79%, color-mix(in srgb, var(--ink) 78%, transparent) 42%, transparent 100%),
-        radial-gradient(1.8px 1.8px at 27.93% 9.99%, color-mix(in srgb, var(--ink) 61%, transparent) 42%, transparent 100%),
-        radial-gradient(1.4px 1.4px at 60.67% 62.72%, color-mix(in srgb, #ffe0a6 66%, transparent) 42%, transparent 100%),
-        radial-gradient(1.7px 1.7px at 9.86% 88.70%, color-mix(in srgb, var(--ink) 77%, transparent) 42%, transparent 100%),
-        radial-gradient(1.7px 1.7px at 73.08% 75.33%, color-mix(in srgb, var(--ink) 66%, transparent) 42%, transparent 100%),
-        radial-gradient(3.0px 3.0px at 68.98% 92.84%, color-mix(in srgb, var(--ink) 79%, transparent) 42%, transparent 100%),
-        radial-gradient(1.4px 1.4px at 18.70% 20.92%, color-mix(in srgb, var(--ink) 76%, transparent) 42%, transparent 100%),
-        radial-gradient(1.4px 1.4px at 15.85% 75.86%, color-mix(in srgb, #cfe1ff 54%, transparent) 42%, transparent 100%),
-        radial-gradient(2.8px 2.8px at 7.70% 96.28%, color-mix(in srgb, var(--ink) 81%, transparent) 42%, transparent 100%),
-        radial-gradient(3.3px 3.3px at 96.68% 37.49%, color-mix(in srgb, var(--ink) 41%, transparent) 42%, transparent 100%),
-        radial-gradient(3.6px 3.6px at 61.19% 8.94%, color-mix(in srgb, var(--ink) 78%, transparent) 42%, transparent 100%),
-        radial-gradient(2.3px 2.3px at 84.17% 28.05%, color-mix(in srgb, var(--ink) 59%, transparent) 42%, transparent 100%),
-        radial-gradient(2.0px 2.0px at 12.46% 7.04%, color-mix(in srgb, #ffe0a6 36%, transparent) 42%, transparent 100%),
-        radial-gradient(2.0px 2.0px at 64.82% 46.17%, color-mix(in srgb, var(--ink) 45%, transparent) 42%, transparent 100%),
-        radial-gradient(2.9px 2.9px at 76.54% 82.67%, color-mix(in srgb, var(--ink) 76%, transparent) 42%, transparent 100%),
-        radial-gradient(3.0px 3.0px at 30.56% 40.58%, color-mix(in srgb, var(--ink) 64%, transparent) 42%, transparent 100%),
-        radial-gradient(1.4px 1.4px at 5.93% 16.53%, color-mix(in srgb, var(--ink) 58%, transparent) 42%, transparent 100%),
-        radial-gradient(2.4px 2.4px at 94.46% 75.36%, color-mix(in srgb, var(--ink) 70%, transparent) 42%, transparent 100%),
-        radial-gradient(1.6px 1.6px at 36.78% 84.77%, color-mix(in srgb, #ffe0a6 54%, transparent) 42%, transparent 100%),
-        radial-gradient(2.6px 2.6px at 89.48% 66.04%, color-mix(in srgb, var(--ink) 67%, transparent) 42%, transparent 100%),
-        radial-gradient(2.1px 2.1px at 26.59% 14.88%, color-mix(in srgb, var(--ink) 43%, transparent) 42%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 89.72% 3.04%, color-mix(in srgb, #cfe1ff 75%, transparent) 42%, transparent 100%),
-        radial-gradient(2.0px 2.0px at 2.48% 67.82%, color-mix(in srgb, var(--ink) 37%, transparent) 42%, transparent 100%),
-        radial-gradient(1.4px 1.4px at 79.86% 33.66%, color-mix(in srgb, var(--ink) 62%, transparent) 42%, transparent 100%),
-        radial-gradient(1.4px 1.4px at 66.85% 16.60%, color-mix(in srgb, var(--ink) 74%, transparent) 42%, transparent 100%),
-        radial-gradient(2.2px 2.2px at 80.80% 39.22%, color-mix(in srgb, #cfe1ff 74%, transparent) 42%, transparent 100%),
-        radial-gradient(2.3px 2.3px at 63.95% 34.76%, color-mix(in srgb, var(--ink) 75%, transparent) 42%, transparent 100%),
-        radial-gradient(3.1px 3.1px at 56.87% 66.95%, color-mix(in srgb, var(--ink) 82%, transparent) 42%, transparent 100%),
-        radial-gradient(1.8px 1.8px at 34.46% 60.29%, color-mix(in srgb, var(--ink) 66%, transparent) 42%, transparent 100%),
-        radial-gradient(2.3px 2.3px at 56.22% 49.78%, color-mix(in srgb, var(--ink) 55%, transparent) 42%, transparent 100%),
-        radial-gradient(2.7px 2.7px at 77.85% 66.80%, color-mix(in srgb, var(--ink) 85%, transparent) 42%, transparent 100%),
-        radial-gradient(1.8px 1.8px at 40.26% 18.71%, color-mix(in srgb, var(--ink) 42%, transparent) 42%, transparent 100%),
-        radial-gradient(2.5px 2.5px at 70.37% 58.32%, color-mix(in srgb, var(--ink) 49%, transparent) 42%, transparent 100%),
-        radial-gradient(2.0px 2.0px at 57.25% 58.12%, color-mix(in srgb, var(--ink) 70%, transparent) 42%, transparent 100%),
-        radial-gradient(1.4px 1.4px at 20.03% 59.56%, color-mix(in srgb, var(--ink) 43%, transparent) 42%, transparent 100%),
-        radial-gradient(2.1px 2.1px at 34.08% 26.66%, color-mix(in srgb, var(--ink) 54%, transparent) 42%, transparent 100%),
-        radial-gradient(2.7px 2.7px at 69.25% 40.44%, color-mix(in srgb, var(--ink) 74%, transparent) 42%, transparent 100%),
-        radial-gradient(3.0px 3.0px at 85.79% 88.81%, color-mix(in srgb, var(--ink) 87%, transparent) 42%, transparent 100%),
-        radial-gradient(1.7px 1.7px at 80.57% 90.61%, color-mix(in srgb, #ffe0a6 36%, transparent) 42%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 13.00% 64.62%, color-mix(in srgb, var(--ink) 41%, transparent) 42%, transparent 100%),
-        radial-gradient(1.6px 1.6px at 47.72% 67.41%, color-mix(in srgb, #ffe0a6 40%, transparent) 42%, transparent 100%),
-        radial-gradient(2.2px 2.2px at 14.90% 82.10%, color-mix(in srgb, var(--ink) 54%, transparent) 42%, transparent 100%),
-        radial-gradient(1.9px 1.9px at 45.22% 21.67%, color-mix(in srgb, var(--ink) 53%, transparent) 42%, transparent 100%);
+      content: ''; position: absolute; left: 50%; top: 50%; width: 1104px; height: 624px;
+      transform: translate(-50%, -50%); pointer-events: none;
+      background: linear-gradient(125deg, color-mix(in srgb, var(--ink) 83%, #ffd398), var(--ink) 43%, color-mix(in srgb, var(--ink) 78%, #96baff));
+      mask: url("solar-stars.webp") center / contain no-repeat;
     }
   }
   /* 黄道面：轻微倾斜，所有轨道与行星都放在这个平面上 */
@@ -131,44 +86,22 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     position: absolute; inset: 0; transform: rotate(-15deg); pointer-events: none;
     will-change: transform;
   }
-  /* 太阳：等离子球体——白热核心自然过渡到金黄、橙红边缘，无镜面高光，不做呼吸动画 */
+  /* 日面直径 73px，贴图四周留给日珥和冕流；柔光只烘托近处，不淹没内行星。 */
   > .dca-solar > .dca-plane > .dca-sun {
-    position: absolute; left: 50%; top: 50%; width: 61px; height: 61px; border-radius: 50%;
-    /* 与黄道面同层：z-index 2 位于远侧行星(1)之上、近侧行星(3)之下；反向旋转抵消黄道面倾斜。 */
-    z-index: 2;
-    transform: translate(-50%, -50%) rotate(15deg);
-    background:
-      radial-gradient(circle at 47% 46%,
-        #fffef4 0%, #fff7c8 12%, #ffe68c 25%, #ffcf58 40%, #ffac38 55%, #ff8424 70%, #ef5c15 84%, #cc400d 100%);
-    box-shadow:
-      0 0 10px 3px rgba(255, 214, 128, .72),
-      0 0 28px 8px rgba(255, 160, 60, .45),
-      0 0 64px 20px rgba(255, 122, 32, .22),
-      0 0 128px 44px rgba(255, 102, 22, .10),
-      inset 0 0 12px 2px rgba(255, 222, 140, .32),
-      inset -7px -8px 16px rgba(150, 44, 8, .26);
-  }
-  /* 日冕与外层冕流：围绕太阳边缘的柔和光晕及几处日珥状光斑 */
-  > .dca-solar > .dca-plane > .dca-sun::before {
-    content: ''; position: absolute; inset: -42px; border-radius: 50%; pointer-events: none;
-    background:
-      radial-gradient(ellipse 16% 9% at 22% 46%, rgba(255, 168, 74, .34) 0%, transparent 74%),
-      radial-gradient(ellipse 14% 8% at 79% 54%, rgba(255, 150, 60, .30) 0%, transparent 76%),
-      radial-gradient(ellipse 11% 7% at 56% 17%, rgba(255, 190, 90, .26) 0%, transparent 78%),
-      radial-gradient(ellipse 18% 8% at 45% 85%, rgba(255, 142, 52, .24) 0%, transparent 78%),
-      radial-gradient(circle, rgba(255, 200, 104, .28) 0%, rgba(255, 152, 56, .13) 36%, rgba(255, 112, 32, .04) 56%, transparent 68%);
-  }
-  /* 日面等离子斑块：亮区（活动区）与暗区交错，模拟米粒组织质感 */
-  > .dca-solar > .dca-plane > .dca-sun::after {
-    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-    background:
-      radial-gradient(ellipse 17% 12% at 31% 37%, rgba(255, 255, 255, .42) 0%, rgba(255, 244, 186, .16) 46%, transparent 82%),
-      radial-gradient(ellipse 20% 13% at 64% 59%, rgba(255, 247, 196, .30) 0%, transparent 80%),
-      radial-gradient(ellipse 15% 11% at 56% 30%, rgba(255, 235, 156, .26) 0%, transparent 82%),
-      radial-gradient(ellipse 19% 11% at 38% 68%, rgba(206, 70, 18, .40) 0%, transparent 80%),
-      radial-gradient(ellipse 13% 9% at 70% 35%, rgba(192, 58, 14, .34) 0%, transparent 84%),
-      radial-gradient(ellipse 24% 9% at 46% 79%, rgba(184, 52, 12, .30) 0%, transparent 82%),
-      radial-gradient(ellipse 11% 8% at 27% 56%, rgba(214, 80, 22, .28) 0%, transparent 84%);
+    position: absolute; left: 50%; top: 50%; width: 73px; height: 73px; border-radius: 50%;
+    z-index: 2; transform: translate(-50%, -50%) rotate(15deg);
+    background: radial-gradient(circle closest-side, #fff0b3, #ffae30 78%, #f47716 97%, transparent);
+    box-shadow: 0 0 19px 4px #ffaf4759, 0 0 65px 13px #ff92382e, 0 0 142px 34px #ff7c2017;
+    &::before {
+      content: ''; position: absolute; inset: -50%; pointer-events: none;
+      background: url("solar-sun.webp") center / contain no-repeat;
+    }
+    /* 只在日面内投影自转，日冕与日珥不跟着画布转动。 */
+    > canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%;
+      transform: rotate(-22deg); pointer-events: none;
+      mask: radial-gradient(circle closest-side, black 94%, transparent 100%);
+    }
   }
   /* 倾斜椭圆轨道（高 = 宽 × 0.58，模拟斜视黄道面） */
   > .dca-solar > .dca-plane > .dca-orbit {
@@ -183,129 +116,143 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     width: var(--p); height: var(--p);
     will-change: transform;
     border-radius: 50%; background-color: var(--color);
-    box-shadow: 0 0 8px 1.4px color-mix(in srgb, var(--color) 30%, transparent);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--color) 15%, transparent);
   }
-  /* 球体明暗：高光与背光面随太阳方向旋转（--light 由公转循环按太阳方位实时更新，仅走合成层） */
+  /* 33 帧正交球面光照：横轴朝向太阳，前后深度决定昼夜分界线的弯曲程度。 */
   > .dca-solar > .dca-plane > .dca-planet::before {
     content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 1;
-    transform: rotate(var(--light, 0deg));
-    will-change: transform;
-    background:
-      radial-gradient(circle at 30% 28%, rgba(255, 255, 255, .58) 0%, rgba(255, 255, 255, .18) 16%, rgba(255, 255, 255, 0) 40%,
-        rgba(0, 0, 0, .26) 64%, rgba(0, 0, 0, .72) 100%);
+    transform: rotate(var(--light, 0deg)); will-change: transform;
+    background: url("solar-light.webp") center var(--shade, 50%) / 100% 3300% no-repeat;
   }
-  /* 行星表面纹理层：绕轴自转（各行星周期/方向不同），位于受光层之下 */
+  /* 球面固定轴倾角和纬向云带。只裁剪表面，土星环、月球和受光层独立于自转。 */
   > .dca-solar > .dca-plane > .dca-planet > .dca-surface {
     position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 0;
-    animation: dcaPlanetSpin var(--spin-dur, 8s) linear infinite;
-    animation-delay: var(--dca-elapsed, 0ms);
-    will-change: transform;
+    overflow: hidden; transform: rotate(var(--axis, 0deg));
+    /* 两侧的局部纹理随球体自转，正交投影使斑点在边缘收窄，背面不可见。 */
+    &::before, &::after {
+      content: ''; position: absolute; inset: 0;
+      --longitude: var(--phase, 16deg);
+      --latitude-radius: calc(var(--p) * .45);
+      transform: rotateY(var(--longitude)) translateZ(var(--latitude-radius));
+      backface-visibility: hidden;
+      animation: dcaPlanetSpin var(--spin-dur, 8s) linear var(--dca-elapsed, 0ms) infinite var(--spin-dir, normal);
+    }
+    &::after { --longitude: calc(var(--phase, 16deg) + 180deg); }
   }
   /* 水星：灰褐岩面 + 陨坑斑点（自转 12s） */
   > .dca-solar > .dca-plane > .dca-planet.mercury > .dca-surface {
     --spin-dur: 12s;
-    background-image:
-      radial-gradient(1.4px 1.4px at 30% 36%, rgba(84, 78, 72, .55) 60%, transparent 100%),
-      radial-gradient(1.2px 1.2px at 66% 30%, rgba(76, 70, 64, .5) 60%, transparent 100%),
-      radial-gradient(1.5px 1.5px at 48% 68%, rgba(70, 64, 58, .5) 60%, transparent 100%),
-      radial-gradient(1.1px 1.1px at 26% 70%, rgba(66, 60, 54, .45) 60%, transparent 100%),
-      radial-gradient(1.3px 1.3px at 72% 58%, rgba(88, 82, 76, .4) 60%, transparent 100%);
+    &::before { background:
+      radial-gradient(1.4px at 38% 36%, #544e4899 50%, transparent),
+      radial-gradient(1px at 62% 58%, #4c464088 50%, transparent); }
+    &::after { background: radial-gradient(1.5px at 50% 62%, #46403a88 50%, transparent); }
   }
   /* 金星：暖黄云带与柔和漩涡（逆向自转 14s） */
   > .dca-solar > .dca-plane > .dca-planet.venus > .dca-surface {
-    --spin-dur: 14s; animation-direction: reverse;
+    --spin-dur: 14s; --spin-dir: reverse; --axis: 3deg; --phase: -28deg;
     background-image:
       radial-gradient(ellipse 82% 26% at 46% 32%, rgba(255, 248, 214, .58) 20%, transparent 72%),
       radial-gradient(ellipse 72% 22% at 54% 62%, rgba(196, 142, 70, .34) 20%, transparent 74%),
       radial-gradient(ellipse 58% 18% at 38% 80%, rgba(255, 238, 194, .32) 20%, transparent 76%);
+    &::before { background: radial-gradient(ellipse 35% 14% at 50% 48%, #fff9dbaa, transparent); }
+    &::after { background: radial-gradient(ellipse 32% 18% at 50% 60%, #b7743988, transparent); }
   }
   /* 地球：海洋 + 陆地 + 云层（自转 8s），外加大气辉光 */
   > .dca-solar > .dca-plane > .dca-planet.earth {
-    box-shadow: 0 0 8px 1.8px rgba(96, 170, 255, .6), 0 0 15px 3px rgba(60, 130, 255, .22);
+    box-shadow: 0 0 2.4px 0.7px #7bc7ff99, 0 0 7px #489aff66;
   }
   > .dca-solar > .dca-plane > .dca-planet.earth > .dca-surface {
-    --spin-dur: 8s;
-    background-image:
-      radial-gradient(ellipse 44% 28% at 30% 42%, #4f9a5f 55%, transparent 80%),
-      radial-gradient(ellipse 34% 34% at 66% 60%, #6f9e52 55%, transparent 78%),
-      radial-gradient(ellipse 22% 18% at 50% 78%, #a5936a 55%, transparent 82%),
-      radial-gradient(ellipse 46% 11% at 42% 26%, rgba(255, 255, 255, .68) 30%, transparent 80%),
-      radial-gradient(ellipse 32% 9% at 64% 46%, rgba(255, 255, 255, .42) 30%, transparent 82%);
+    --spin-dur: 8s; --axis: -23deg; --phase: 25deg;
+    &::before { background:
+      radial-gradient(ellipse 38% 9% at 52% 29%, #ffffffbd, transparent),
+      radial-gradient(ellipse 30% 19% at 43% 38%, #4f9a5f 55%, transparent 85%),
+      radial-gradient(ellipse 18% 28% at 54% 60%, #80a05d 55%, transparent 90%); }
+    &::after { background:
+      radial-gradient(ellipse 32% 10% at 42% 52%, #ffffffbb, transparent),
+      radial-gradient(ellipse 36% 23% at 48% 35%, #7ea361 55%, transparent 85%),
+      radial-gradient(ellipse 19% 14% at 62% 71%, #b59a68 50%, transparent 90%); }
   }
   /* 火星：锈红表面 + 暗区 + 极冠（自转 9s） */
   > .dca-solar > .dca-plane > .dca-planet.mars > .dca-surface {
-    --spin-dur: 9s;
-    background-image:
-      radial-gradient(ellipse 34% 24% at 44% 22%, rgba(255, 238, 224, .78) 40%, transparent 82%),
-      radial-gradient(ellipse 44% 28% at 60% 60%, rgba(110, 48, 28, .45) 30%, transparent 78%),
-      radial-gradient(ellipse 26% 16% at 28% 68%, rgba(120, 56, 32, .4) 30%, transparent 80%);
+    --spin-dur: 9s; --axis: -25deg;
+    background: radial-gradient(ellipse 34% 18% at 50% 6%, #ffeee0cc 40%, transparent);
+    &::before { background: radial-gradient(ellipse 31% 22% at 50% 60%, #6e301c99 30%, transparent); }
+    &::after { background: radial-gradient(ellipse 24% 16% at 45% 38%, #78382099 30%, transparent); }
   }
   /* 木星：多层条纹 + 大红斑（自转 5.5s，较快） */
   > .dca-solar > .dca-plane > .dca-planet.jupiter > .dca-surface {
-    --spin-dur: 5.5s;
-    background-image:
-      radial-gradient(ellipse 25% 17% at 64% 62%, rgba(178, 74, 48, .92) 45%, rgba(178, 74, 48, .5) 72%, transparent 88%),
-      radial-gradient(ellipse 20% 9% at 30% 32%, rgba(255, 236, 208, .32) 30%, transparent 82%),
-      repeating-linear-gradient(176deg,
-        #d8a06a 0 4px, #c48654 4px 7px, #e6b884 7px 10px, #b97948 10px 13px,
-        #cf9a62 13px 16px, #a76a3e 16px 19px, #d6a36c 19px 22px);
+    --spin-dur: 5.5s; --axis: -3deg; --phase: 32deg;
+    background: radial-gradient(ellipse 170% 250% at 50% -170%,
+      #926d57 68%, #c4a288 73%, #e7ceaf 76%, #af754c 78%, #8d553d 80%, #e9d0ad 82%,
+      #f8e3c9 87%, #c08d65 89%, #a36043 92%, #ebc69c 94%, #bc9577 98%, #795949 108%);
+    &::before { background: radial-gradient(ellipse 21% 12% at 50% 64%, #b5432b 28%, #d5855a 58%, #ffe3c1 74%, transparent); }
+    &::after { background:
+      radial-gradient(ellipse 21% 7% at 45% 31%, #fff2d5bc 30%, transparent),
+      radial-gradient(ellipse 12% 6% at 58% 78%, #ffe2bb99, transparent); }
   }
   /* 土星：淡金云带（自转 6.5s）+ 静态多层倾斜环 */
   > .dca-solar > .dca-plane > .dca-planet.saturn > .dca-surface {
-    --spin-dur: 6.5s;
-    background-image:
-      repeating-linear-gradient(176deg, rgba(232, 211, 154, 0) 0 3px, rgba(203, 172, 112, .3) 3px 4.5px, rgba(255, 246, 224, .22) 4.5px 7px);
+    --spin-dur: 6.5s; --axis: -18deg;
+    background: repeating-linear-gradient(180deg, transparent 0 3.5px, #cbac7055 3.5px 5.4px, #fff6e038 5.4px 8.4px);
+    &::before { background: radial-gradient(ellipse 24% 8% at 50% 35%, #fff6d8cc, transparent); }
+    &::after { background: radial-gradient(ellipse 31% 9% at 50% 66%, #b8884d88, transparent); }
   }
-  /* 土星环：静态倾斜椭圆，多层环带 + 环影（不随行星自转） */
+  /* 背面的环由球体挡住，前半圈越过赤道。遮罩与环共用局部坐标，不跟着云层转动。 */
   > .dca-solar > .dca-plane > .dca-planet.saturn::after {
-    content: ''; position: absolute; z-index: 2; left: 50%; top: 50%; width: 39px; height: 13px;
-    border: 2.4px solid rgba(232, 214, 170, .85); border-radius: 50%;
-    border-bottom-color: rgba(232, 214, 170, .4);
-    box-shadow: 0 0 0 1.1px rgba(232, 214, 170, .3), 0 0 0 2.2px rgba(190, 166, 118, .16);
+    content: ''; position: absolute; z-index: 2; left: 50%; top: 50%; width: 58px; height: 20px;
     transform: translate(-50%, -50%) rotate(-18deg);
+    background: radial-gradient(ellipse closest-side, transparent 55%, #c6ac7e80 59%,
+      #edd6a5d9 68%, #d4b780cf 78%, #5346339c 80% 83%, #f6e1bba6 86%, #bfaa8499 94%, transparent 99%);
+    mask: linear-gradient(transparent 49%, black 51%), radial-gradient(circle, transparent 12.5px, black 13.2px);
   }
   /* 地球的小月亮 */
   > .dca-solar > .dca-plane > .dca-planet.earth::after {
-    content: ''; position: absolute; z-index: 2; right: -6px; top: -4px; width: 4px; height: 4px;
+    content: ''; position: absolute; z-index: 2; right: -7px; top: -5px; width: 5px; height: 5px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 32%, #f4f4f4, #c9ccd2 60%, #8d929c 100%);
+    background: radial-gradient(circle at 76% 50%, #f4f4f4, #b9b9b9 39%, #47444a 72%);
+    transform: rotate(var(--light, 0deg));
   }
   /* 天王星：淡青冰云带（逆向自转 10s）+ 冷辉光 */
   > .dca-solar > .dca-plane > .dca-planet.uranus {
-    box-shadow: 0 0 8px 1.4px rgba(138, 212, 216, .35);
+    box-shadow: 0 0 5px #8ad4d839;
   }
   > .dca-solar > .dca-plane > .dca-planet.uranus > .dca-surface {
-    --spin-dur: 10s; animation-direction: reverse;
+    --spin-dur: 10s; --spin-dir: reverse; --axis: 82deg;
     background-image:
       radial-gradient(ellipse 66% 20% at 50% 36%, rgba(226, 255, 255, .28) 30%, transparent 72%),
       radial-gradient(ellipse 70% 18% at 50% 68%, rgba(64, 146, 152, .3) 30%, transparent 74%);
+    &::before { background: radial-gradient(ellipse 23% 11% at 50% 43%, #e2ffffff, transparent); }
+    &::after { background: radial-gradient(ellipse 28% 10% at 50% 60%, #409298aa, transparent); }
   }
   /* 海王星：深蓝条纹 + 大暗斑（自转 7.5s） */
   > .dca-solar > .dca-plane > .dca-planet.neptune {
-    box-shadow: 0 0 8px 1.4px rgba(91, 133, 232, .4);
+    box-shadow: 0 0 5px #5b85e842;
   }
   > .dca-solar > .dca-plane > .dca-planet.neptune > .dca-surface {
-    --spin-dur: 7.5s;
+    --spin-dur: 7.5s; --axis: -28deg;
     background-image:
-      radial-gradient(ellipse 26% 17% at 42% 58%, rgba(18, 40, 136, .58) 30%, transparent 82%),
       radial-gradient(ellipse 62% 20% at 50% 32%, rgba(190, 220, 255, .22) 30%, transparent 74%),
       radial-gradient(ellipse 70% 16% at 52% 72%, rgba(36, 64, 164, .34) 30%, transparent 76%);
+    &::before { background: radial-gradient(ellipse 22% 14% at 50% 58%, #122888bb 30%, transparent); }
+    &::after { background: radial-gradient(ellipse 26% 9% at 50% 40%, #bedcffaa, transparent); }
   }
-  /* 火星与木星之间的小行星带：密集颗粒椭圆环（由重复点阵 + 椭圆环遮罩绘制） */
+  /* 一张不规则碎石遮罩按两种角速度缓慢漂移，先在轨道平面旋转再投影。 */
   > .dca-solar > .dca-plane > .dca-belt {
-    position: absolute; left: 50%; top: 50%; width: 250px; height: calc(250px * 0.58);
-    margin-left: -125px; margin-top: calc(250px * -0.29); border-radius: 50%; z-index: 0;
-    background-image:
-      radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--ink) 82%, transparent) 1.6px, transparent 2.3px),
-      radial-gradient(circle at 2px 2px, color-mix(in srgb, #e8c78e 74%, transparent) 1.3px, transparent 2px),
-      radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--ink) 50%, transparent) 1.1px, transparent 1.75px);
-    background-size: 18px 13px, 13px 9px, 8px 7px;
-    background-position: 0 0, 6px 5px, 2px 1px;
-    mask: radial-gradient(ellipse closest-side at 50% 50%, transparent 78%, #000 86% 95%, transparent 100%);
-    opacity: .92;
+    position: absolute; left: 50%; top: 50%; width: 329px; height: 329px; z-index: 0;
+    transform: translate(-50%, -50%) scaleY(.58);
+    &::before, &::after {
+      content: ''; position: absolute; inset: 0;
+      mask: url("solar-belt.webp") center / contain no-repeat;
+      background: color-mix(in srgb, var(--ink) 65%, #f1c689);
+      animation: dcaBeltDrift 28s linear var(--dca-elapsed, 0ms) infinite;
+    }
+    &::after {
+      background: var(--ink); opacity: .38; rotate: 136deg; scale: 1.02;
+      animation-duration: 31s;
+    }
   }
   /* DSH 主题会全局给 * 与伪元素设 corner-shape: superellipse(1.5)，把圆拉成圆角方形；
-     启动画面里的太阳、行星、轨道与土星环/月亮/进度弧必须保持正圆。 */
+     启动画面里的太阳、行星、轨道与土星环/月亮必须保持正圆。 */
   > .dca-solar, > .dca-solar::before,
   > .dca-solar *, > .dca-solar *::before, > .dca-solar *::after,
   > .dca-status, > .dca-status *, > .dca-status *::before, > .dca-status *::after {
@@ -320,5 +267,10 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   [data-dsh-boot] > div, [data-dsh-boot] > div::before, [data-dsh-boot] > div::after,
   [data-dsh-boot] [data-dsh-boot-spinner] { animation: none !important; transition: none !important; }
 }
-[data-dca-boot-still] .dca-solar .dca-surface { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .dca-solar .dca-surface { animation: none !important; } }
+[data-dca-boot-still] .dca-solar :is(.dca-surface, .dca-belt)::before,
+[data-dca-boot-still] .dca-solar :is(.dca-surface, .dca-belt)::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .dca-solar :is(.dca-surface, .dca-belt)::before, .dca-solar :is(.dca-surface, .dca-belt)::after { animation: none !important; }
+}
+[data-dca-boot-still] .dca-status-spinner { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .dca-status-spinner { animation: none !important; } }

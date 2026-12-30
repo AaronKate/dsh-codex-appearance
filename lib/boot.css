@@ -29,9 +29,9 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   --orbit: var(--launch-color, var(--dca-boot-accent, var(--dsw-alias-brand-primary, #438bee)));
   --ink: var(--launch-ink, var(--dsh-boot-label-primary, CanvasText));
   --line: color-mix(in srgb, var(--ink) 19%, transparent);
-  display: grid; grid-template-rows: 300px auto auto; justify-items: center; align-items: center;
+  display: grid; grid-template-rows: 380px auto auto; justify-items: center; align-items: center;
   gap: 0; color: var(--ink);
-  background: radial-gradient(150px circle at 50% 150px,
+  background: radial-gradient(190px circle at 50% 190px,
     color-mix(in srgb, var(--orbit) 11%, transparent), transparent);
   > :first-child {
     grid-area: 2 / 1; text-align: center; font: 600 11px/1.5 system-ui,sans-serif;
@@ -42,13 +42,13 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   > :last-child { grid-area: 3 / 1; margin-top: 16px; }
   /* 宿主原生 spinner 仅用于提供 --dsh-boot-arc 进度变量，视觉由太阳系接管 */
   > :is([data-dsh-boot-spinner], [data-dca-preview-spinner]) {
-    grid-area: 1 / 1; position: relative; width: 280px; height: 280px;
+    grid-area: 1 / 1; position: relative; width: 360px; height: 360px;
     border: 0; opacity: 0; pointer-events: none;
     --dca-arc: var(--dsh-boot-arc, 72deg);
   }
   /* 太阳系主体 */
   > .dca-solar {
-    grid-area: 1 / 1; position: relative; width: 280px; height: 280px;
+    grid-area: 1 / 1; position: relative; width: 360px; height: 360px;
     justify-self: center; align-self: center; pointer-events: none;
     /* 星空 */
     &::before {
@@ -74,11 +74,11 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   }
   /* 太阳：表面纹理 + 多层日冕光晕 */
   > .dca-solar > .dca-sun {
-    position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; border-radius: 50%;
+    position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%;
     transform: translate(-50%, -50%);
     background: radial-gradient(circle at 34% 32%, #fffdf2 0%, #ffe082 26%, #ffae42 58%, #ee6c2e 86%, #c94a1f 100%);
-    box-shadow: 0 0 10px 3px rgba(255, 186, 82, .75), 0 0 26px 8px rgba(255, 138, 48, .38),
-      0 0 64px 22px rgba(255, 118, 36, .16), inset 0 0 6px rgba(255, 255, 255, .5);
+    box-shadow: 0 0 13px 4px rgba(255, 186, 82, .75), 0 0 34px 10px rgba(255, 138, 48, .38),
+      0 0 82px 28px rgba(255, 118, 36, .16), inset 0 0 6px rgba(255, 255, 255, .5);
     animation: dcaSunPulse 3.4s ease-in-out var(--dca-elapsed, 0s) infinite;
   }
   /* 同心轨道 + 行星 */
@@ -98,7 +98,7 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   }
   /* 土星环：反向旋转抵消公转，保持环的倾角 */
   > .dca-solar > .dca-orbit > .dca-planet.saturn::after {
-    content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 7px;
+    content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 9px;
     border: 1.5px solid rgba(226, 205, 150, .85); border-radius: 50%;
     transform: translate(-50%, -50%) rotate(-22deg);
     animation: dcaRingCounter var(--period) linear var(--dca-elapsed, 0s) infinite;
@@ -106,14 +106,14 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   }
   /* 地球的小月亮 */
   > .dca-solar > .dca-orbit > .dca-planet.earth::after {
-    content: ''; position: absolute; right: -5px; top: -3px; width: 3px; height: 3px;
+    content: ''; position: absolute; right: -6px; top: -4px; width: 4px; height: 4px;
     border-radius: 50%; background: #d7dbe2; box-shadow: 0 0 3px rgba(255, 255, 255, .5);
     animation: dcaMoon 1.8s linear infinite;
   }
   /* 火星与木星之间的小行星带 */
   > .dca-solar > .dca-belt {
-    position: absolute; left: 50%; top: 50%; width: 152px; height: 152px;
-    margin-left: -76px; margin-top: -76px; border-radius: 50%;
+    position: absolute; left: 50%; top: 50%; width: 196px; height: 196px;
+    margin-left: -98px; margin-top: -98px; border-radius: 50%;
     border: 3px dotted color-mix(in srgb, var(--ink) 22%, transparent);
     opacity: .55; animation: dcaRevolve 42s linear var(--dca-elapsed, 0s) infinite;
   }

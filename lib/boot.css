@@ -123,6 +123,12 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     margin-left: -98px; margin-top: calc(196px * -0.29); border-radius: 50%;
     border: 2px dotted color-mix(in srgb, var(--ink) 20%, transparent); opacity: .5;
   }
+  /* DSH 主题会全局给 * 与伪元素设 corner-shape: superellipse(1.5)，把圆拉成圆角方形；
+     启动画面里的太阳、行星、轨道与土星环/月亮/进度弧必须保持正圆。 */
+  > .dca-solar, > .dca-solar::before, > .dca-solar::after,
+  > .dca-solar *, > .dca-solar *::before, > .dca-solar *::after {
+    corner-shape: round !important;
+  }
 }
 [data-dca-boot-still] [data-dsh-boot] > div,
 [data-dca-boot-still] [data-dsh-boot] > div::before,

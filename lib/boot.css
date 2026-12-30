@@ -71,26 +71,57 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   > .dca-solar {
     grid-area: 2 / 1; position: relative; width: 500px; height: 500px;
     justify-self: center; align-self: center; pointer-events: none;
-    /* 静态星点 */
+    /* 静态星点：扩大星场范围并加密（约 46 颗，大小/明暗/冷暖错落） */
     &::before {
-      content: ''; position: absolute; inset: 0; pointer-events: none;
+      content: ''; position: absolute; left: 50%; top: 50%; width: 820px; height: 560px;
+      margin-left: -410px; margin-top: -280px; pointer-events: none;
       background-image:
-        radial-gradient(3.6px 3.6px at 12% 18%, color-mix(in srgb, var(--ink) 90%, transparent) 45%, transparent 100%),
-        radial-gradient(2.8px 2.8px at 84% 11%, color-mix(in srgb, var(--ink) 74%, transparent) 45%, transparent 100%),
-        radial-gradient(3.2px 3.2px at 93% 62%, color-mix(in srgb, var(--ink) 82%, transparent) 45%, transparent 100%),
-        radial-gradient(2.7px 2.7px at 22% 86%, color-mix(in srgb, var(--ink) 66%, transparent) 45%, transparent 100%),
-        radial-gradient(3.7px 3.7px at 66% 92%, color-mix(in srgb, var(--ink) 86%, transparent) 45%, transparent 100%),
-        radial-gradient(2.5px 2.5px at 6% 55%, color-mix(in srgb, var(--ink) 62%, transparent) 45%, transparent 100%),
-        radial-gradient(2.9px 2.9px at 48% 4%, color-mix(in srgb, var(--ink) 74%, transparent) 45%, transparent 100%),
-        radial-gradient(2.8px 2.8px at 78% 82%, color-mix(in srgb, var(--ink) 68%, transparent) 45%, transparent 100%),
-        radial-gradient(2.3px 2.3px at 34% 42%, color-mix(in srgb, var(--ink) 56%, transparent) 45%, transparent 100%),
-        radial-gradient(3px 3px at 60% 24%, color-mix(in srgb, #ffe0a6 74%, transparent) 45%, transparent 100%),
-        radial-gradient(2.2px 2.2px at 90% 34%, color-mix(in srgb, var(--ink) 58%, transparent) 45%, transparent 100%),
-        radial-gradient(2.5px 2.5px at 8% 74%, color-mix(in srgb, var(--ink) 56%, transparent) 45%, transparent 100%),
-        radial-gradient(2.2px 2.2px at 44% 70%, color-mix(in srgb, var(--ink) 52%, transparent) 45%, transparent 100%),
-        radial-gradient(2.8px 2.8px at 72% 58%, color-mix(in srgb, #cfe1ff 64%, transparent) 45%, transparent 100%),
-        radial-gradient(2.1px 2.1px at 28% 12%, color-mix(in srgb, var(--ink) 52%, transparent) 45%, transparent 100%),
-        radial-gradient(2.3px 2.3px at 54% 88%, color-mix(in srgb, var(--ink) 54%, transparent) 45%, transparent 100%);
+        radial-gradient(1.4px 1.4px at 35.69% 47.17%, color-mix(in srgb, var(--ink) 63%, transparent) 42%, transparent 100%),
+        radial-gradient(2.4px 2.4px at 29.87% 46.57%, color-mix(in srgb, var(--ink) 38%, transparent) 42%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 87.20% 35.61%, color-mix(in srgb, var(--ink) 46%, transparent) 42%, transparent 100%),
+        radial-gradient(3.5px 3.5px at 63.95% 68.79%, color-mix(in srgb, var(--ink) 78%, transparent) 42%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 27.93% 9.99%, color-mix(in srgb, var(--ink) 61%, transparent) 42%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 60.67% 62.72%, color-mix(in srgb, #ffe0a6 66%, transparent) 42%, transparent 100%),
+        radial-gradient(1.7px 1.7px at 9.86% 88.70%, color-mix(in srgb, var(--ink) 77%, transparent) 42%, transparent 100%),
+        radial-gradient(1.7px 1.7px at 73.08% 75.33%, color-mix(in srgb, var(--ink) 66%, transparent) 42%, transparent 100%),
+        radial-gradient(3.0px 3.0px at 68.98% 92.84%, color-mix(in srgb, var(--ink) 79%, transparent) 42%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 18.70% 20.92%, color-mix(in srgb, var(--ink) 76%, transparent) 42%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 15.85% 75.86%, color-mix(in srgb, #cfe1ff 54%, transparent) 42%, transparent 100%),
+        radial-gradient(2.8px 2.8px at 7.70% 96.28%, color-mix(in srgb, var(--ink) 81%, transparent) 42%, transparent 100%),
+        radial-gradient(3.3px 3.3px at 96.68% 37.49%, color-mix(in srgb, var(--ink) 41%, transparent) 42%, transparent 100%),
+        radial-gradient(3.6px 3.6px at 61.19% 8.94%, color-mix(in srgb, var(--ink) 78%, transparent) 42%, transparent 100%),
+        radial-gradient(2.3px 2.3px at 84.17% 28.05%, color-mix(in srgb, var(--ink) 59%, transparent) 42%, transparent 100%),
+        radial-gradient(2.0px 2.0px at 12.46% 7.04%, color-mix(in srgb, #ffe0a6 36%, transparent) 42%, transparent 100%),
+        radial-gradient(2.0px 2.0px at 64.82% 46.17%, color-mix(in srgb, var(--ink) 45%, transparent) 42%, transparent 100%),
+        radial-gradient(2.9px 2.9px at 76.54% 82.67%, color-mix(in srgb, var(--ink) 76%, transparent) 42%, transparent 100%),
+        radial-gradient(3.0px 3.0px at 30.56% 40.58%, color-mix(in srgb, var(--ink) 64%, transparent) 42%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 5.93% 16.53%, color-mix(in srgb, var(--ink) 58%, transparent) 42%, transparent 100%),
+        radial-gradient(2.4px 2.4px at 94.46% 75.36%, color-mix(in srgb, var(--ink) 70%, transparent) 42%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 36.78% 84.77%, color-mix(in srgb, #ffe0a6 54%, transparent) 42%, transparent 100%),
+        radial-gradient(2.6px 2.6px at 89.48% 66.04%, color-mix(in srgb, var(--ink) 67%, transparent) 42%, transparent 100%),
+        radial-gradient(2.1px 2.1px at 26.59% 14.88%, color-mix(in srgb, var(--ink) 43%, transparent) 42%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 89.72% 3.04%, color-mix(in srgb, #cfe1ff 75%, transparent) 42%, transparent 100%),
+        radial-gradient(2.0px 2.0px at 2.48% 67.82%, color-mix(in srgb, var(--ink) 37%, transparent) 42%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 79.86% 33.66%, color-mix(in srgb, var(--ink) 62%, transparent) 42%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 66.85% 16.60%, color-mix(in srgb, var(--ink) 74%, transparent) 42%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 80.80% 39.22%, color-mix(in srgb, #cfe1ff 74%, transparent) 42%, transparent 100%),
+        radial-gradient(2.3px 2.3px at 63.95% 34.76%, color-mix(in srgb, var(--ink) 75%, transparent) 42%, transparent 100%),
+        radial-gradient(3.1px 3.1px at 56.87% 66.95%, color-mix(in srgb, var(--ink) 82%, transparent) 42%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 34.46% 60.29%, color-mix(in srgb, var(--ink) 66%, transparent) 42%, transparent 100%),
+        radial-gradient(2.3px 2.3px at 56.22% 49.78%, color-mix(in srgb, var(--ink) 55%, transparent) 42%, transparent 100%),
+        radial-gradient(2.7px 2.7px at 77.85% 66.80%, color-mix(in srgb, var(--ink) 85%, transparent) 42%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 40.26% 18.71%, color-mix(in srgb, var(--ink) 42%, transparent) 42%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 70.37% 58.32%, color-mix(in srgb, var(--ink) 49%, transparent) 42%, transparent 100%),
+        radial-gradient(2.0px 2.0px at 57.25% 58.12%, color-mix(in srgb, var(--ink) 70%, transparent) 42%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 20.03% 59.56%, color-mix(in srgb, var(--ink) 43%, transparent) 42%, transparent 100%),
+        radial-gradient(2.1px 2.1px at 34.08% 26.66%, color-mix(in srgb, var(--ink) 54%, transparent) 42%, transparent 100%),
+        radial-gradient(2.7px 2.7px at 69.25% 40.44%, color-mix(in srgb, var(--ink) 74%, transparent) 42%, transparent 100%),
+        radial-gradient(3.0px 3.0px at 85.79% 88.81%, color-mix(in srgb, var(--ink) 87%, transparent) 42%, transparent 100%),
+        radial-gradient(1.7px 1.7px at 80.57% 90.61%, color-mix(in srgb, #ffe0a6 36%, transparent) 42%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 13.00% 64.62%, color-mix(in srgb, var(--ink) 41%, transparent) 42%, transparent 100%),
+        radial-gradient(1.6px 1.6px at 47.72% 67.41%, color-mix(in srgb, #ffe0a6 40%, transparent) 42%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 14.90% 82.10%, color-mix(in srgb, var(--ink) 54%, transparent) 42%, transparent 100%),
+        radial-gradient(1.9px 1.9px at 45.22% 21.67%, color-mix(in srgb, var(--ink) 53%, transparent) 42%, transparent 100%);
     }
     /* 最外圈真实加载进度弧：与黄道面同倾角同椭圆比例，视角统一 */
     &::after {

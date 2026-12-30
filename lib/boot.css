@@ -12,7 +12,6 @@ html:has([data-dsh-boot-spinner], [data-dca-tail]) {
 [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   --dca-paper: var(--dca-boot-paper, var(--dsh-boot-bg, Canvas));
   --launch-ink: var(--dca-boot-ink, var(--dsh-boot-label-primary, CanvasText));
-  /* 旋转后的轨道包围盒会越过启动卡片，不能让它撑出窗口滚动条。 */
   overflow: clip;
   background: var(--dca-paper) !important;
   color: var(--launch-ink);
@@ -23,19 +22,17 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   --dca-paper: var(--dca-boot-paper, #151517);
   --launch-ink: var(--dca-boot-ink, #f9fafb);
 }
-/* 太阳系启动画面：仅在宿主进度环仍在时装饰。失败时宿主换掉 spinner，原错误列表自动恢复。 */
+/* 真实太阳系启动画面：仅在宿主进度环仍在时装饰。失败时宿主换掉 spinner，原错误列表自动恢复。 */
 @property --dca-arc { syntax: '<angle>'; inherits: true; initial-value: 72deg; }
-@property --dca-orbit-angle { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 [data-dca-tail] {position:fixed;inset:0;display:grid;place-items:center;overflow:clip;pointer-events:none;z-index:2147483001;}
 :is([data-dsh-boot], [data-dca-tail], #dca-launch) > div:has(> :is([data-dsh-boot-spinner], [data-dca-preview-spinner])) {
   --orbit: var(--launch-color, var(--dca-boot-accent, var(--dsw-alias-brand-primary, #438bee)));
   --ink: var(--launch-ink, var(--dsh-boot-label-primary, CanvasText));
-  --glow: color-mix(in srgb, var(--orbit) 26%, transparent);
-  --halo: color-mix(in srgb, var(--orbit) 13%, transparent);
-  display: grid; grid-template-rows: 168px auto auto; justify-items: center; align-items: center;
+  --line: color-mix(in srgb, var(--ink) 19%, transparent);
+  display: grid; grid-template-rows: 300px auto auto; justify-items: center; align-items: center;
   gap: 0; color: var(--ink);
-  background: radial-gradient(96px circle at 50% 84px, var(--halo), transparent);
-  animation: dcaOrbitAngle 6s linear var(--dca-elapsed, 0s) infinite;
+  background: radial-gradient(150px circle at 50% 150px,
+    color-mix(in srgb, var(--orbit) 11%, transparent), transparent);
   > :first-child {
     grid-area: 2 / 1; text-align: center; font: 600 11px/1.5 system-ui,sans-serif;
     color: var(--orbit); letter-spacing: .46em; padding-left: .46em;
@@ -43,51 +40,97 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   > :first-child::before { content: 'DeepSeek'; display: block; margin: 0 0 7px -.46em;
     font: 600 30px/1.2 system-ui,sans-serif; letter-spacing: -1px; color: var(--ink); }
   > :last-child { grid-area: 3 / 1; margin-top: 16px; }
-  /* 保留原生 spinner 节点，进度来自宿主的 72°–288°，不是定时器。 */
+  /* 宿主原生 spinner 仅用于提供 --dsh-boot-arc 进度变量，视觉由太阳系接管 */
   > :is([data-dsh-boot-spinner], [data-dca-preview-spinner]) {
-    grid-area: 1 / 1; position: relative; width: 152px; height: 152px; border: 0;
-    --dca-arc: var(--dsh-boot-arc, 72deg); transition: --dca-arc .18s ease-out;
+    grid-area: 1 / 1; position: relative; width: 280px; height: 280px;
+    border: 0; opacity: 0; pointer-events: none;
+    --dca-arc: var(--dsh-boot-arc, 72deg);
   }
-  /* 外圈：倾斜椭圆轨道 + 沿轨道运行的亮行星（固定椭圆，角度驱动光点） */
-  &::before {
-    content: ''; grid-area: 1 / 1; box-sizing: border-box; pointer-events: none;
-    width: 152px; height: 64px; border-radius: 50%; transform: rotate(-18deg);
-    background: conic-gradient(from var(--dca-orbit-angle), transparent 0deg 326deg,
-      var(--orbit) 338deg 352deg, #ffffff 356deg 360deg, transparent 360deg);
-    mask: radial-gradient(ellipse 76px 32px, transparent 92%, black 96% 99%, transparent 100%);
+  /* 太阳系主体 */
+  > .dca-solar {
+    grid-area: 1 / 1; position: relative; width: 280px; height: 280px;
+    justify-self: center; align-self: center; pointer-events: none;
+    /* 星空 */
+    &::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        radial-gradient(1.4px 1.4px at 12% 18%, color-mix(in srgb, var(--ink) 55%, transparent) 50%, transparent),
+        radial-gradient(1px 1px at 84% 11%, color-mix(in srgb, var(--ink) 45%, transparent) 50%, transparent),
+        radial-gradient(1.2px 1.2px at 93% 62%, color-mix(in srgb, var(--ink) 50%, transparent) 50%, transparent),
+        radial-gradient(1px 1px at 22% 86%, color-mix(in srgb, var(--ink) 40%, transparent) 50%, transparent),
+        radial-gradient(1.5px 1.5px at 66% 92%, color-mix(in srgb, var(--ink) 55%, transparent) 50%, transparent),
+        radial-gradient(1px 1px at 6% 55%, color-mix(in srgb, var(--ink) 35%, transparent) 50%, transparent),
+        radial-gradient(1.2px 1.2px at 48% 4%, color-mix(in srgb, var(--ink) 45%, transparent) 50%, transparent),
+        radial-gradient(1px 1px at 78% 82%, color-mix(in srgb, var(--ink) 40%, transparent) 50%, transparent);
+      animation: dcaStars 5s ease-in-out var(--dca-elapsed, 0s) infinite alternate;
+    }
+    /* 最外圈真实加载进度弧 */
+    &::after {
+      content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+      background: conic-gradient(var(--orbit) calc((var(--dca-arc) - 72deg) * 5 / 3),
+        color-mix(in srgb, var(--orbit) 18%, transparent) 0);
+      mask: radial-gradient(closest-side, transparent 97.2%, black 98.2% 99.2%, transparent 100%);
+    }
   }
-  /* 中央恒星：核亮 + 日冕光晕 + 轻柔呼吸 */
-  &::after {
-    content: ''; grid-area: 1 / 1; pointer-events: none; width: 44px; height: 44px; border-radius: 50%;
-    background: radial-gradient(circle at 36% 34%, #ffffff 0%, var(--orbit) 46%,
-      color-mix(in srgb, var(--orbit) 72%, var(--dca-paper, transparent)) 100%);
-    box-shadow: 0 0 18px 4px var(--glow), 0 0 48px 14px var(--halo);
-    animation: dcaSunPulse 2.4s ease-in-out var(--dca-elapsed, 0s) infinite;
+  /* 太阳：表面纹理 + 多层日冕光晕 */
+  > .dca-solar > .dca-sun {
+    position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 34% 32%, #fffdf2 0%, #ffe082 26%, #ffae42 58%, #ee6c2e 86%, #c94a1f 100%);
+    box-shadow: 0 0 10px 3px rgba(255, 186, 82, .75), 0 0 26px 8px rgba(255, 138, 48, .38),
+      0 0 64px 22px rgba(255, 118, 36, .16), inset 0 0 6px rgba(255, 255, 255, .5);
+    animation: dcaSunPulse 3.4s ease-in-out var(--dca-elapsed, 0s) infinite;
   }
-  /* 内圈：反向运行的第二颗行星，轨道更扁更亮 */
-  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::before {
-    content: ''; position: absolute; inset: 44px 0; box-sizing: border-box; pointer-events: none;
-    border-radius: 50%; transform: rotate(24deg);
-    background: conic-gradient(from calc(360deg - var(--dca-orbit-angle) * 1.45), transparent 0deg 318deg,
-      var(--orbit) 332deg 352deg, #ffffff 356deg 360deg, transparent 360deg);
-    mask: radial-gradient(ellipse 76px 32px, transparent 92%, black 96% 99%, transparent 100%);
+  /* 同心轨道 + 行星 */
+  > .dca-solar > .dca-orbit {
+    position: absolute; left: 50%; top: 50%; width: var(--size); height: var(--size);
+    margin-left: calc(var(--size) / -2); margin-top: calc(var(--size) / -2);
+    border: 1px solid var(--line); border-radius: 50%;
+    animation: dcaRevolve var(--period) linear var(--dca-elapsed, 0s) infinite;
+    animation-delay: calc(var(--dca-elapsed, 0s) - var(--start, 0s));
   }
-  /* 最外圈：宿主真实加载进度弧，随插件数量推进 */
-  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::after {
-    content: ''; position: absolute; inset: 0; box-sizing: border-box; pointer-events: none;
-    border-radius: 50%;
-    background: conic-gradient(var(--orbit) calc((var(--dca-arc) - 72deg) * 5 / 3),
-      var(--glow) calc((var(--dca-arc) - 72deg) * 5 / 3));
-    mask: radial-gradient(ellipse 76px 76px, transparent 94%, black 96% 99%, transparent 100%);
+  > .dca-solar > .dca-orbit > .dca-planet {
+    position: absolute; top: -1px; left: 50%; width: var(--p); height: var(--p);
+    margin-left: calc(var(--p) / -2); margin-top: calc(var(--p) / -2);
+    border-radius: 50%; background: var(--color);
+    box-shadow: 0 0 5px 1px color-mix(in srgb, var(--color) 45%, transparent),
+      inset -2px -2px 3px rgba(0, 0, 0, .28), inset 1px 1px 2px rgba(255, 255, 255, .35);
+  }
+  /* 土星环：反向旋转抵消公转，保持环的倾角 */
+  > .dca-solar > .dca-orbit > .dca-planet.saturn::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 7px;
+    border: 1.5px solid rgba(226, 205, 150, .85); border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(-22deg);
+    animation: dcaRingCounter var(--period) linear var(--dca-elapsed, 0s) infinite;
+    animation-delay: calc(var(--dca-elapsed, 0s) - var(--start, 0s));
+  }
+  /* 地球的小月亮 */
+  > .dca-solar > .dca-orbit > .dca-planet.earth::after {
+    content: ''; position: absolute; right: -5px; top: -3px; width: 3px; height: 3px;
+    border-radius: 50%; background: #d7dbe2; box-shadow: 0 0 3px rgba(255, 255, 255, .5);
+    animation: dcaMoon 1.8s linear infinite;
+  }
+  /* 火星与木星之间的小行星带 */
+  > .dca-solar > .dca-belt {
+    position: absolute; left: 50%; top: 50%; width: 152px; height: 152px;
+    margin-left: -76px; margin-top: -76px; border-radius: 50%;
+    border: 3px dotted color-mix(in srgb, var(--ink) 22%, transparent);
+    opacity: .55; animation: dcaRevolve 42s linear var(--dca-elapsed, 0s) infinite;
   }
 }
-@keyframes dcaOrbitAngle { to { --dca-orbit-angle: 360deg; } }
-@keyframes dcaSunPulse { 0%, 100% { transform: scale(1); opacity: .96; } 50% { transform: scale(1.07); opacity: 1; } }
+@keyframes dcaRevolve { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes dcaRingCounter { from { transform: translate(-50%, -50%) rotate(-22deg); } to { transform: translate(-50%, -50%) rotate(-382deg); } }
+@keyframes dcaSunPulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes dcaStars { from { opacity: .65; } to { opacity: 1; } }
+@keyframes dcaMoon { from { transform: rotate(0deg) translateX(0); } to { transform: rotate(360deg) translateX(0); } }
 [data-dca-boot-still] [data-dsh-boot] > div,
 [data-dca-boot-still] [data-dsh-boot] > div::before,
 [data-dca-boot-still] [data-dsh-boot] > div::after,
-[data-dca-boot-still] [data-dsh-boot] [data-dsh-boot-spinner] { animation: none !important; transition: none !important; }
+[data-dca-boot-still] [data-dsh-boot] [data-dsh-boot-spinner],
+[data-dca-boot-still] .dca-solar * { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   [data-dsh-boot] > div, [data-dsh-boot] > div::before, [data-dsh-boot] > div::after,
-  [data-dsh-boot] [data-dsh-boot-spinner] { animation: none !important; transition: none !important; }
+  [data-dsh-boot] [data-dsh-boot-spinner], [data-dsh-boot] .dca-solar * {
+    animation: none !important; transition: none !important;
+  }
 }

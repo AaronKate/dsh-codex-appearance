@@ -23,15 +23,19 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   --dca-paper: var(--dca-boot-paper, #151517);
   --launch-ink: var(--dca-boot-ink, #f9fafb);
 }
-/* 仅在宿主进度环仍在时装饰启动页。失败时宿主换掉 spinner，原错误列表自动恢复。 */
+/* 太阳系启动画面：仅在宿主进度环仍在时装饰。失败时宿主换掉 spinner，原错误列表自动恢复。 */
 @property --dca-arc { syntax: '<angle>'; inherits: true; initial-value: 72deg; }
+@property --dca-orbit-angle { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
 [data-dca-tail] {position:fixed;inset:0;display:grid;place-items:center;overflow:clip;pointer-events:none;z-index:2147483001;}
 :is([data-dsh-boot], [data-dca-tail], #dca-launch) > div:has(> :is([data-dsh-boot-spinner], [data-dca-preview-spinner])) {
   --orbit: var(--launch-color, var(--dca-boot-accent, var(--dsw-alias-brand-primary, #438bee)));
   --ink: var(--launch-ink, var(--dsh-boot-label-primary, CanvasText));
   --glow: color-mix(in srgb, var(--orbit) 26%, transparent);
+  --halo: color-mix(in srgb, var(--orbit) 13%, transparent);
   display: grid; grid-template-rows: 168px auto auto; justify-items: center; align-items: center;
-  gap: 0; color: var(--ink); background: radial-gradient(84px circle at 50% 84px, var(--glow), transparent);
+  gap: 0; color: var(--ink);
+  background: radial-gradient(96px circle at 50% 84px, var(--halo), transparent);
+  animation: dcaOrbitAngle 6s linear var(--dca-elapsed, 0s) infinite;
   > :first-child {
     grid-area: 2 / 1; text-align: center; font: 600 11px/1.5 system-ui,sans-serif;
     color: var(--orbit); letter-spacing: .46em; padding-left: .46em;
@@ -43,37 +47,47 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   > :is([data-dsh-boot-spinner], [data-dca-preview-spinner]) {
     grid-area: 1 / 1; position: relative; width: 152px; height: 152px; border: 0;
     --dca-arc: var(--dsh-boot-arc, 72deg); transition: --dca-arc .18s ease-out;
-    animation: dcaBootTurn 7s linear var(--dca-elapsed, 0s) infinite;
   }
-  &::before, > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::before,
-  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::after {
-    content: ''; box-sizing: border-box; border-radius: 50%; width: 152px; height: 64px;
-    border: 1.5px solid var(--glow); border-top-color: var(--orbit); border-right-color: var(--orbit);
-    pointer-events: none;
+  /* 外圈：倾斜椭圆轨道 + 沿轨道运行的亮行星（固定椭圆，角度驱动光点） */
+  &::before {
+    content: ''; grid-area: 1 / 1; box-sizing: border-box; pointer-events: none;
+    width: 152px; height: 64px; border-radius: 50%; transform: rotate(-18deg);
+    background: conic-gradient(from var(--dca-orbit-angle), transparent 0deg 326deg,
+      var(--orbit) 338deg 352deg, #ffffff 356deg 360deg, transparent 360deg);
+    mask: radial-gradient(ellipse 76px 32px, transparent 92%, black 96% 99%, transparent 100%);
   }
-  &::before { grid-area: 1 / 1; animation: dcaBootTurn 7s linear var(--dca-elapsed, 0s) infinite; }
-  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::before,
-  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::after {
-    position: absolute; inset: 44px 0; transform: rotate(60deg);
-  }
-  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::after {
-    transform: rotate(120deg); border: 0; height: 152px; inset: 0;
-    background: conic-gradient(var(--orbit) calc((var(--dca-arc) - 72deg) * 5 / 3), var(--glow) 0);
-    mask: radial-gradient(ellipse 76px 32px, transparent 94%, black 96% 99%, transparent 100%);
-  }
+  /* 中央恒星：核亮 + 日冕光晕 + 轻柔呼吸 */
   &::after {
-    content: ''; grid-area: 1 / 1; width: 52px; height: 52px;
-    background: linear-gradient(135deg, var(--ink), var(--orbit) 57%, var(--ink));
-    clip-path: polygon(50% 0, 58% 32%, 67% 42%, 100% 50%, 67% 58%, 58% 68%, 50% 100%, 42% 68%, 33% 58%, 0 50%, 33% 42%, 42% 32%);
-    animation: dcaBootStar 1.05s cubic-bezier(.2,.8,.25,1) var(--dca-elapsed, 0s) both;
+    content: ''; grid-area: 1 / 1; pointer-events: none; width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 36% 34%, #ffffff 0%, var(--orbit) 46%,
+      color-mix(in srgb, var(--orbit) 72%, var(--dca-paper, transparent)) 100%);
+    box-shadow: 0 0 18px 4px var(--glow), 0 0 48px 14px var(--halo);
+    animation: dcaSunPulse 2.4s ease-in-out var(--dca-elapsed, 0s) infinite;
+  }
+  /* 内圈：反向运行的第二颗行星，轨道更扁更亮 */
+  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::before {
+    content: ''; position: absolute; inset: 44px 0; box-sizing: border-box; pointer-events: none;
+    border-radius: 50%; transform: rotate(24deg);
+    background: conic-gradient(from calc(360deg - var(--dca-orbit-angle) * 1.45), transparent 0deg 318deg,
+      var(--orbit) 332deg 352deg, #ffffff 356deg 360deg, transparent 360deg);
+    mask: radial-gradient(ellipse 76px 32px, transparent 92%, black 96% 99%, transparent 100%);
+  }
+  /* 最外圈：宿主真实加载进度弧，随插件数量推进 */
+  > :is([data-dsh-boot-spinner], [data-dca-preview-spinner])::after {
+    content: ''; position: absolute; inset: 0; box-sizing: border-box; pointer-events: none;
+    border-radius: 50%;
+    background: conic-gradient(var(--orbit) calc((var(--dca-arc) - 72deg) * 5 / 3),
+      var(--glow) calc((var(--dca-arc) - 72deg) * 5 / 3));
+    mask: radial-gradient(ellipse 76px 76px, transparent 94%, black 96% 99%, transparent 100%);
   }
 }
-@keyframes dcaBootTurn { to { transform: rotate(360deg); } }
-@keyframes dcaBootStar { from { transform: rotate(-55deg) scale(.45); } 70% { transform: rotate(5deg) scale(1.12); } to { transform: none; } }
-[data-dca-boot-still] [data-dsh-boot] > div::before, [data-dca-boot-still] [data-dsh-boot] > div::after,
+@keyframes dcaOrbitAngle { to { --dca-orbit-angle: 360deg; } }
+@keyframes dcaSunPulse { 0%, 100% { transform: scale(1); opacity: .96; } 50% { transform: scale(1.07); opacity: 1; } }
+[data-dca-boot-still] [data-dsh-boot] > div,
+[data-dca-boot-still] [data-dsh-boot] > div::before,
+[data-dca-boot-still] [data-dsh-boot] > div::after,
 [data-dca-boot-still] [data-dsh-boot] [data-dsh-boot-spinner] { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  [data-dsh-boot] > div::before, [data-dsh-boot] > div::after, [data-dsh-boot] [data-dsh-boot-spinner] {
-    animation: none !important; transition: none !important;
-  }
+  [data-dsh-boot] > div, [data-dsh-boot] > div::before, [data-dsh-boot] > div::after,
+  [data-dsh-boot] [data-dsh-boot-spinner] { animation: none !important; transition: none !important; }
 }

@@ -52,7 +52,8 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     > .dca-status-row > .dca-status-title { color: var(--ink); font-weight: 600; letter-spacing: .06em; }
     > .dca-status-row > .dca-status-count { font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ink) 62%, transparent); white-space: nowrap; }
     > .dca-status-track { height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 13%, transparent); overflow: hidden; }
-    > .dca-status-track > .dca-status-fill { display: block; height: 100%; width: 0%; border-radius: 99px;
+    > .dca-status-track > .dca-status-fill { display: block; height: 100%; width: 100%; border-radius: 99px;
+      transform: scaleX(0); transform-origin: left center; will-change: transform;
       background: linear-gradient(90deg, color-mix(in srgb, var(--orbit) 62%, transparent), var(--orbit));
       box-shadow: 0 0 8px color-mix(in srgb, var(--orbit) 45%, transparent); }
     > .dca-status-names { min-height: 14px; font: 400 10px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -62,7 +63,8 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   /* 宿主原生 spinner 仅用于提供 --dsh-boot-arc 进度变量 */
   > :is([data-dsh-boot-spinner], [data-dca-preview-spinner]) {
     grid-area: 2 / 1; position: relative; width: 360px; height: 360px;
-    border: 0; opacity: 0; pointer-events: none;
+    border: 0; opacity: 0; visibility: hidden; pointer-events: none;
+    animation: none !important;
     --dca-arc: var(--dsh-boot-arc, 72deg);
   }
   /* 太阳系主体 */
@@ -95,6 +97,7 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   /* 黄道面：轻微倾斜，所有轨道与行星都放在这个平面上 */
   > .dca-solar > .dca-plane {
     position: absolute; inset: 0; transform: rotate(-15deg); pointer-events: none;
+    will-change: transform;
   }
   /* 太阳：静态球体 + 日冕 + 表面明暗，不做呼吸动画 */
   > .dca-solar > .dca-plane > .dca-sun {
@@ -117,6 +120,7 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     position: absolute; left: 50%; top: 50%;
     margin-left: calc(var(--p) / -2); margin-top: calc(var(--p) / -2);
     width: var(--p); height: var(--p);
+    will-change: transform;
     border-radius: 50%; background: var(--color);
     box-shadow: inset -2px -2px 3px rgba(0, 0, 0, .42), inset 1px 1px 2px rgba(255, 255, 255, .28),
       0 0 6px 1px color-mix(in srgb, var(--color) 28%, transparent);

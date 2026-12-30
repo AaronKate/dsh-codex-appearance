@@ -107,6 +107,21 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
     position: absolute; inset: 0; transform: rotate(-15deg); pointer-events: none;
     will-change: transform;
   }
+  /* 海王星轨道外的柯伊伯带：三条独立同心颗粒环（经典带 / 共振带 / 离散盘），冰蓝冷色点阵 */
+  > .dca-solar > .dca-plane > .dca-kuiper {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 0; pointer-events: none; border-radius: 50%;
+    background-image:
+      radial-gradient(circle at 2px 2px, color-mix(in srgb, #cfe1ff 68%, transparent) 1px, transparent 1.5px),
+      radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--ink) 56%, transparent) 0.9px, transparent 1.35px),
+      radial-gradient(circle at 2px 2px, color-mix(in srgb, #e8d7b0 44%, transparent) 0.75px, transparent 1.2px);
+    background-size: 14px 10px, 10px 8px, 7px 6px;
+    background-position: 0 0, 5px 3px, 2px 4px;
+    mask: radial-gradient(ellipse closest-side at 50% 50%, transparent 92%, #000 92.5% 96%, transparent 96.5%);
+  }
+  > .dca-solar > .dca-plane > .dca-kuiper.k1 { width: 400px; height: calc(400px * 0.58); opacity: .82; }
+  > .dca-solar > .dca-plane > .dca-kuiper.k2 { width: 440px; height: calc(440px * 0.58); opacity: .74; }
+  > .dca-solar > .dca-plane > .dca-kuiper.k3 { width: 480px; height: calc(480px * 0.58); opacity: .6; }
   /* 太阳：静态球体 + 日冕 + 表面明暗，不做呼吸动画 */
   > .dca-solar > .dca-plane > .dca-sun {
     position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%;

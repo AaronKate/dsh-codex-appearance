@@ -25,6 +25,10 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
 /* 写实太阳系启动页：倾斜椭圆轨道、静态星图与极慢开普勒公转（由 rAF 驱动）。
    加载进度显示在顶部状态区；失败时宿主换掉 spinner，原错误列表自动恢复。 */
 [data-dca-tail] {position:fixed;inset:0;display:grid;place-items:center;overflow:clip;pointer-events:none;z-index:2147483001;}
+@keyframes dcaPlanetSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
 :is([data-dsh-boot], [data-dca-tail], #dca-launch) > div:has(> :is([data-dsh-boot-spinner], [data-dca-preview-spinner])) {
   --orbit: var(--launch-color, var(--dca-boot-accent, var(--dsw-alias-brand-primary, #438bee)));
   --ink: var(--launch-ink, var(--dsh-boot-label-primary, CanvasText));
@@ -183,15 +187,23 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   }
   /* 球体明暗：高光与背光面随太阳方向旋转（--light 由公转循环按太阳方位实时更新，仅走合成层） */
   > .dca-solar > .dca-plane > .dca-planet::before {
-    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 1;
     transform: rotate(var(--light, 0deg));
     will-change: transform;
     background:
       radial-gradient(circle at 30% 28%, rgba(255, 255, 255, .58) 0%, rgba(255, 255, 255, .18) 16%, rgba(255, 255, 255, 0) 40%,
         rgba(0, 0, 0, .26) 64%, rgba(0, 0, 0, .72) 100%);
   }
-  /* 水星：灰褐岩面 + 陨坑斑点 */
-  > .dca-solar > .dca-plane > .dca-planet.mercury {
+  /* 行星表面纹理层：绕轴自转（各行星周期/方向不同），位于受光层之下 */
+  > .dca-solar > .dca-plane > .dca-planet > .dca-surface {
+    position: absolute; inset: 0; border-radius: 50%; pointer-events: none; z-index: 0;
+    animation: dcaPlanetSpin var(--spin-dur, 8s) linear infinite;
+    animation-delay: var(--dca-elapsed, 0ms);
+    will-change: transform;
+  }
+  /* 水星：灰褐岩面 + 陨坑斑点（自转 12s） */
+  > .dca-solar > .dca-plane > .dca-planet.mercury > .dca-surface {
+    --spin-dur: 12s;
     background-image:
       radial-gradient(1.4px 1.4px at 30% 36%, rgba(84, 78, 72, .55) 60%, transparent 100%),
       radial-gradient(1.2px 1.2px at 66% 30%, rgba(76, 70, 64, .5) 60%, transparent 100%),
@@ -199,32 +211,38 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
       radial-gradient(1.1px 1.1px at 26% 70%, rgba(66, 60, 54, .45) 60%, transparent 100%),
       radial-gradient(1.3px 1.3px at 72% 58%, rgba(88, 82, 76, .4) 60%, transparent 100%);
   }
-  /* 金星：暖黄云带与柔和漩涡 */
-  > .dca-solar > .dca-plane > .dca-planet.venus {
+  /* 金星：暖黄云带与柔和漩涡（逆向自转 14s） */
+  > .dca-solar > .dca-plane > .dca-planet.venus > .dca-surface {
+    --spin-dur: 14s; animation-direction: reverse;
     background-image:
       radial-gradient(ellipse 82% 26% at 46% 32%, rgba(255, 248, 214, .58) 20%, transparent 72%),
       radial-gradient(ellipse 72% 22% at 54% 62%, rgba(196, 142, 70, .34) 20%, transparent 74%),
       radial-gradient(ellipse 58% 18% at 38% 80%, rgba(255, 238, 194, .32) 20%, transparent 76%);
   }
-  /* 地球：海洋 + 陆地 + 云层 + 大气辉光 */
+  /* 地球：海洋 + 陆地 + 云层（自转 8s），外加大气辉光 */
   > .dca-solar > .dca-plane > .dca-planet.earth {
+    box-shadow: 0 0 8px 1.8px rgba(96, 170, 255, .6), 0 0 15px 3px rgba(60, 130, 255, .22);
+  }
+  > .dca-solar > .dca-plane > .dca-planet.earth > .dca-surface {
+    --spin-dur: 8s;
     background-image:
       radial-gradient(ellipse 44% 28% at 30% 42%, #4f9a5f 55%, transparent 80%),
       radial-gradient(ellipse 34% 34% at 66% 60%, #6f9e52 55%, transparent 78%),
       radial-gradient(ellipse 22% 18% at 50% 78%, #a5936a 55%, transparent 82%),
       radial-gradient(ellipse 46% 11% at 42% 26%, rgba(255, 255, 255, .68) 30%, transparent 80%),
       radial-gradient(ellipse 32% 9% at 64% 46%, rgba(255, 255, 255, .42) 30%, transparent 82%);
-    box-shadow: 0 0 8px 1.8px rgba(96, 170, 255, .6), 0 0 15px 3px rgba(60, 130, 255, .22);
   }
-  /* 火星：锈红表面 + 暗区 + 极冠 */
-  > .dca-solar > .dca-plane > .dca-planet.mars {
+  /* 火星：锈红表面 + 暗区 + 极冠（自转 9s） */
+  > .dca-solar > .dca-plane > .dca-planet.mars > .dca-surface {
+    --spin-dur: 9s;
     background-image:
       radial-gradient(ellipse 34% 24% at 44% 22%, rgba(255, 238, 224, .78) 40%, transparent 82%),
       radial-gradient(ellipse 44% 28% at 60% 60%, rgba(110, 48, 28, .45) 30%, transparent 78%),
       radial-gradient(ellipse 26% 16% at 28% 68%, rgba(120, 56, 32, .4) 30%, transparent 80%);
   }
-  /* 木星：多层条纹 + 大红斑 */
-  > .dca-solar > .dca-plane > .dca-planet.jupiter {
+  /* 木星：多层条纹 + 大红斑（自转 5.5s，较快） */
+  > .dca-solar > .dca-plane > .dca-planet.jupiter > .dca-surface {
+    --spin-dur: 5.5s;
     background-image:
       radial-gradient(ellipse 25% 17% at 64% 62%, rgba(178, 74, 48, .92) 45%, rgba(178, 74, 48, .5) 72%, transparent 88%),
       radial-gradient(ellipse 20% 9% at 30% 32%, rgba(255, 236, 208, .32) 30%, transparent 82%),
@@ -232,14 +250,15 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
         #d8a06a 0 4px, #c48654 4px 7px, #e6b884 7px 10px, #b97948 10px 13px,
         #cf9a62 13px 16px, #a76a3e 16px 19px, #d6a36c 19px 22px);
   }
-  /* 土星：淡金云带 + 多层倾斜环 */
-  > .dca-solar > .dca-plane > .dca-planet.saturn {
+  /* 土星：淡金云带（自转 6.5s）+ 静态多层倾斜环 */
+  > .dca-solar > .dca-plane > .dca-planet.saturn > .dca-surface {
+    --spin-dur: 6.5s;
     background-image:
       repeating-linear-gradient(176deg, rgba(232, 211, 154, 0) 0 3px, rgba(203, 172, 112, .3) 3px 4.5px, rgba(255, 246, 224, .22) 4.5px 7px);
   }
-  /* 土星环：静态倾斜椭圆，多层环带 + 环影 */
+  /* 土星环：静态倾斜椭圆，多层环带 + 环影（不随行星自转） */
   > .dca-solar > .dca-plane > .dca-planet.saturn::after {
-    content: ''; position: absolute; left: 50%; top: 50%; width: 39px; height: 13px;
+    content: ''; position: absolute; z-index: 2; left: 50%; top: 50%; width: 39px; height: 13px;
     border: 2.4px solid rgba(232, 214, 170, .85); border-radius: 50%;
     border-bottom-color: rgba(232, 214, 170, .4);
     box-shadow: 0 0 0 1.1px rgba(232, 214, 170, .3), 0 0 0 2.2px rgba(190, 166, 118, .16);
@@ -247,24 +266,30 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   }
   /* 地球的小月亮 */
   > .dca-solar > .dca-plane > .dca-planet.earth::after {
-    content: ''; position: absolute; right: -6px; top: -4px; width: 4px; height: 4px;
+    content: ''; position: absolute; z-index: 2; right: -6px; top: -4px; width: 4px; height: 4px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 32%, #f4f4f4, #c9ccd2 60%, #8d929c 100%);
   }
-  /* 天王星：淡青冰云带 + 冷辉光 */
+  /* 天王星：淡青冰云带（逆向自转 10s）+ 冷辉光 */
   > .dca-solar > .dca-plane > .dca-planet.uranus {
+    box-shadow: 0 0 8px 1.4px rgba(138, 212, 216, .35);
+  }
+  > .dca-solar > .dca-plane > .dca-planet.uranus > .dca-surface {
+    --spin-dur: 10s; animation-direction: reverse;
     background-image:
       radial-gradient(ellipse 66% 20% at 50% 36%, rgba(226, 255, 255, .28) 30%, transparent 72%),
       radial-gradient(ellipse 70% 18% at 50% 68%, rgba(64, 146, 152, .3) 30%, transparent 74%);
-    box-shadow: 0 0 8px 1.4px rgba(138, 212, 216, .35);
   }
-  /* 海王星：深蓝条纹 + 大暗斑 */
+  /* 海王星：深蓝条纹 + 大暗斑（自转 7.5s） */
   > .dca-solar > .dca-plane > .dca-planet.neptune {
+    box-shadow: 0 0 8px 1.4px rgba(91, 133, 232, .4);
+  }
+  > .dca-solar > .dca-plane > .dca-planet.neptune > .dca-surface {
+    --spin-dur: 7.5s;
     background-image:
       radial-gradient(ellipse 26% 17% at 42% 58%, rgba(18, 40, 136, .58) 30%, transparent 82%),
       radial-gradient(ellipse 62% 20% at 50% 32%, rgba(190, 220, 255, .22) 30%, transparent 74%),
       radial-gradient(ellipse 70% 16% at 52% 72%, rgba(36, 64, 164, .34) 30%, transparent 76%);
-    box-shadow: 0 0 8px 1.4px rgba(91, 133, 232, .4);
   }
   /* 火星与木星之间的小行星带：密集颗粒椭圆环（由重复点阵 + 椭圆环遮罩绘制） */
   > .dca-solar > .dca-plane > .dca-belt {
@@ -295,3 +320,5 @@ body[data-ds-dark-theme] [data-dsh-boot]:has([data-dsh-boot-spinner]) {
   [data-dsh-boot] > div, [data-dsh-boot] > div::before, [data-dsh-boot] > div::after,
   [data-dsh-boot] [data-dsh-boot-spinner] { animation: none !important; transition: none !important; }
 }
+[data-dca-boot-still] .dca-solar .dca-surface { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .dca-solar .dca-surface { animation: none !important; } }

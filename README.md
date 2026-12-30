@@ -27,15 +27,15 @@ Eye-comfort appearance controls for DeepSeek Harness: five light and five dark t
 
 **浅色主题（米纸）**
 
-![浅色主题（米纸）](https://cdn.jsdelivr.net/gh/AaronKate/dsh-codex-appearance@main/assets/theme-light.png)
+![浅色主题（米纸）](https://cdn.jsdelivr.net/gh/AaronKate/dsh-codex-appearance@v0.3.36/assets/theme-light.png)
 
 **深色主题（墨绿）**
 
-![深色主题（墨绿）](https://cdn.jsdelivr.net/gh/AaronKate/dsh-codex-appearance@main/assets/theme-dark.png)
+![深色主题（墨绿）](https://cdn.jsdelivr.net/gh/AaronKate/dsh-codex-appearance@v0.3.36/assets/theme-dark.png)
 
 **壁纸（自动取色）**
 
-![壁纸（自动取色）](https://cdn.jsdelivr.net/gh/AaronKate/dsh-codex-appearance@main/assets/theme-wallpaper.png)
+![壁纸（自动取色）](https://cdn.jsdelivr.net/gh/AaronKate/dsh-codex-appearance@v0.3.36/assets/theme-wallpaper.png)
 
 ## 安装
 
